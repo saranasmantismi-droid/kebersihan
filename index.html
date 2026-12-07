@@ -1322,6 +1322,8 @@
   <script>
     const STORAGE_KEY = 'sim_kebersihan_sman3_v7';
     const CLOUD_CONFIG_KEY = 'sim_sarpras_cloud_cfg_v1';
+    const AUTH_SESSION_KEY = 'sim_sarpras_auth_session_v1';
+    const DEFAULT_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxrrb6npUjvZ9Ldu7cDJtZdmlOOeUa66L3k52XpVVJOM_yxdoylZ8UogYE7276leqSh3Q/exec';
     const CELL_W = 20;
     const CELL_H = 20;
     const SCHOOL_COORDS = {
@@ -1331,7 +1333,7 @@
     };
 
     let cloudConfig = {
-      webAppUrl: '',
+      webAppUrl: DEFAULT_WEBAPP_URL,
       autoSync: true,
       lastSyncedAt: ''
     };
@@ -1562,12 +1564,15 @@
           const parsed = JSON.parse(raw);
           cloudConfig = { ...cloudConfig, ...parsed };
         }
+        if (!cloudConfig.webAppUrl) {
+          cloudConfig.webAppUrl = DEFAULT_WEBAPP_URL;
+        }
         const params = new URLSearchParams(window.location.search);
         const urlParam = params.get('api');
         if (urlParam) {
           cloudConfig.webAppUrl = urlParam;
-          localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify(cloudConfig));
         }
+        localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify(cloudConfig));
       } catch (e) {}
       updateCloudIndicatorUi('IDLE');
     }
@@ -2147,14 +2152,61 @@
 
       document.getElementById('login-pin-input').value = '';
       document.getElementById('login-screen').classList.add('hidden');
+      saveAuthSession();
       applyRolePermissions();
       updateHeaderUserAvatar();
       if (cloudConfig.webAppUrl) pullFromGoogleSheets(false);
       showToast(`Selamat datang, ${authState.displayName}!`);
     }
 
+    function saveAuthSession() {
+      try {
+        localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({
+          isLoggedIn: authState.isLoggedIn,
+          role: authState.role,
+          staffId: authState.staffId,
+          displayName: authState.displayName
+        }));
+      } catch (e) {}
+    }
+
+    function restoreAuthSession() {
+      try {
+        const raw = localStorage.getItem(AUTH_SESSION_KEY);
+        if (!raw) return false;
+        const saved = JSON.parse(raw);
+        if (!saved || !saved.isLoggedIn || !saved.role) return false;
+
+        const params = new URLSearchParams(window.location.search);
+        const lockedStaffId = params.get('petugas');
+        if (lockedStaffId && (saved.role !== 'PETUGAS' || saved.staffId !== lockedStaffId)) {
+          return false;
+        }
+
+        if (saved.role === 'PETUGAS') {
+          const st = getStaffById(saved.staffId);
+          if (!st) return false;
+          authState.displayName = st.name;
+        } else if (saved.role === 'STAFF') {
+          const sp = getSarprasById(saved.staffId);
+          if (!sp) return false;
+          authState.displayName = sp.name;
+        } else {
+          authState.displayName = saved.displayName || 'Waka Sarana';
+        }
+
+        authState.isLoggedIn = true;
+        authState.role = saved.role;
+        authState.staffId = saved.staffId || null;
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
     function logoutUser() {
       authState.isLoggedIn = false;
+      try { localStorage.removeItem(AUTH_SESSION_KEY); } catch (e) {}
       document.getElementById('login-screen').classList.remove('hidden');
       initLoginScreen();
     }
@@ -4981,12 +5033,29 @@
     // =====================================================================
     // INISIALISASI APLIKASI SAAT HALAMAN DIMUAT
     // =====================================================================
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', async () => {
       loadCloudConfig();
       loadState();
-      initLoginScreen();
-      renderStaffLegend();
-      renderMap();
+      const restored = restoreAuthSession();
+      if (restored) {
+        document.getElementById('login-screen').classList.add('hidden');
+        applyRolePermissions();
+        updateHeaderUserAvatar();
+      } else {
+        initLoginScreen();
+        renderStaffLegend();
+        renderMap();
+      }
+      if (cloudConfig.webAppUrl) {
+        await pullFromGoogleSheets(false);
+        if (restoreAuthSession()) {
+          document.getElementById('login-screen').classList.add('hidden');
+          applyRolePermissions();
+          updateHeaderUserAvatar();
+        } else {
+          initLoginScreen();
+        }
+      }
     });
   </script>
 </body>
