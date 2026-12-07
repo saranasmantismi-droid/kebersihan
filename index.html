@@ -328,24 +328,51 @@
       </div>
 
       <!-- MENU IKON CEPAT -->
-      <div class="grid grid-cols-4 gap-2.5 text-center">
-        <button type="button" onclick="setMobileSubSection('tasks')" class="bg-white rounded-2xl border border-slate-100 p-3 shadow-2xs hover:bg-sky-50 transition flex flex-col items-center gap-1.5">
-          <span class="text-2xl">🧹</span>
-          <span class="text-[10px] font-extrabold text-slate-800 leading-tight">TUGAS<br/>AREA</span>
+      <div class="grid grid-cols-5 gap-1.5 text-center">
+        <button type="button" onclick="setMobileSubSection('tasks')" class="bg-white rounded-2xl border border-slate-100 p-2.5 shadow-2xs hover:bg-sky-50 transition flex flex-col items-center gap-1">
+          <span class="text-xl">🧹</span>
+          <span class="text-[9px] font-extrabold text-slate-800 leading-tight">TUGAS<br/>AREA</span>
         </button>
-        <button type="button" onclick="handlePetugasCheckOut()" class="bg-white rounded-2xl border border-slate-100 p-3 shadow-2xs hover:bg-sky-50 transition flex flex-col items-center gap-1.5">
-          <span id="mob-quick-checkout-icon" class="text-2xl">🔒</span>
-          <span id="mob-quick-checkout-label" class="text-[10px] font-extrabold text-slate-400 leading-tight whitespace-pre-line">PULANG
+        <button type="button" onclick="setMobileSubSection('map')" class="bg-white rounded-2xl border border-slate-100 p-2.5 shadow-2xs hover:bg-emerald-50 transition flex flex-col items-center gap-1">
+          <span class="text-xl">🗺️</span>
+          <span class="text-[9px] font-extrabold text-emerald-800 leading-tight">DENAH<br/>SAYA</span>
+        </button>
+        <button type="button" onclick="handlePetugasCheckOut()" class="bg-white rounded-2xl border border-slate-100 p-2.5 shadow-2xs hover:bg-sky-50 transition flex flex-col items-center gap-1">
+          <span id="mob-quick-checkout-icon" class="text-xl">🔒</span>
+          <span id="mob-quick-checkout-label" class="text-[9px] font-extrabold text-slate-400 leading-tight whitespace-pre-line">PULANG
 15:00</span>
         </button>
-        <button type="button" onclick="openLeaveRequestModal()" class="bg-white rounded-2xl border border-slate-100 p-3 shadow-2xs hover:bg-amber-50 transition flex flex-col items-center gap-1.5">
-          <span class="text-2xl">🤒</span>
-          <span class="text-[10px] font-extrabold text-amber-800 leading-tight">IZIN /<br/>SAKIT</span>
+        <button type="button" onclick="openLeaveRequestModal()" class="bg-white rounded-2xl border border-slate-100 p-2.5 shadow-2xs hover:bg-amber-50 transition flex flex-col items-center gap-1">
+          <span class="text-xl">🤒</span>
+          <span class="text-[9px] font-extrabold text-amber-800 leading-tight">IZIN /<br/>SAKIT</span>
         </button>
-        <button type="button" onclick="setMobileSubSection('issues')" class="bg-white rounded-2xl border border-slate-100 p-3 shadow-2xs hover:bg-rose-50 transition flex flex-col items-center gap-1.5">
-          <span class="text-2xl">⚠️</span>
-          <span class="text-[10px] font-extrabold text-rose-700 leading-tight">LAPOR<br/>KENDALA</span>
+        <button type="button" onclick="setMobileSubSection('issues')" class="bg-white rounded-2xl border border-slate-100 p-2.5 shadow-2xs hover:bg-rose-50 transition flex flex-col items-center gap-1">
+          <span class="text-xl">⚠️</span>
+          <span class="text-[9px] font-extrabold text-rose-700 leading-tight">LAPOR<br/>KENDALA</span>
         </button>
+      </div>
+
+      <!-- DENAH PLOTTING KHUSUS PETUGAS -->
+      <div id="mob-sec-map" class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5 shadow-2xs">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-xs font-extrabold text-slate-900">🗺️ Denah & Plotting Area Saya</h3>
+            <p class="text-[10px] text-slate-500">Area berwarna terang adalah plotting tugas Anda dari Waka Sarpras. Ketuk kotak untuk melapor.</p>
+          </div>
+          <div class="flex items-center gap-1 text-[11px] shrink-0">
+            <button type="button" onclick="changeMobileMapZoom(-0.08)" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 font-extrabold">-</button>
+            <span id="mob-zoom-label" class="px-1 font-bold text-slate-700">45%</span>
+            <button type="button" onclick="changeMobileMapZoom(0.08)" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 font-extrabold">+</button>
+          </div>
+        </div>
+        <div class="flex items-center gap-3 text-[10px] font-bold text-slate-600">
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-rose-500 inline-block"></span> Belum Bersih</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-500 inline-block"></span> Sudah Bersih</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-amber-500 inline-block"></span> Tugas Badal</span>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-slate-50 overflow-auto" style="height: 330px;">
+          <div id="mobile-staff-map-canvas" class="relative map-grid-bg origin-top-left" style="width: 1840px; height: 1580px; transform: scale(0.45);"></div>
+        </div>
       </div>
 
       <!-- RIWAYAT PRESENSI PRIBADI -->
@@ -1542,6 +1569,7 @@
       mapColorMode: 'STAFF',
       filterStaffId: 'ALL',
       zoom: 1,
+      mobileMapZoom: 0.45,
       batchMode: false,
       batchSelectedIds: new Set(),
       editingZoneId: null,
@@ -3316,6 +3344,72 @@
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
+    function changeMobileMapZoom(delta) {
+      uiState.mobileMapZoom = Math.max(0.25, Math.min(1.1, +(uiState.mobileMapZoom + delta).toFixed(2)));
+      const canvas = document.getElementById('mobile-staff-map-canvas');
+      if (canvas) canvas.style.transform = `scale(${uiState.mobileMapZoom})`;
+      const lbl = document.getElementById('mob-zoom-label');
+      if (lbl) lbl.textContent = `${Math.round(uiState.mobileMapZoom * 100)}%`;
+    }
+
+    function renderMobileStaffMap(selectedStaffId) {
+      const canvas = document.getElementById('mobile-staff-map-canvas');
+      if (!canvas) return;
+      canvas.style.transform = `scale(${uiState.mobileMapZoom})`;
+      const lbl = document.getElementById('mob-zoom-label');
+      if (lbl) lbl.textContent = `${Math.round(uiState.mobileMapZoom * 100)}%`;
+      canvas.innerHTML = '';
+
+      appState.zones.forEach(zone => {
+        const effStaff = getEffectiveStaffForZone(zone);
+        const isMine = effStaff && effStaff.id === selectedStaffId;
+        const isBadal = isMine && zone.staffId !== selectedStaffId;
+
+        const left = (zone.c1 - 1) * CELL_W;
+        const top = (zone.r1 - 4) * CELL_H;
+        const width = Math.max(CELL_W, (zone.c2 - zone.c1 + 1) * CELL_W);
+        const height = Math.max(CELL_H, (zone.r2 - zone.r1 + 1) * CELL_H);
+
+        let boxStyle = 'background-color: #f1f5f9; color: #94a3b8; border-color: #cbd5e1;';
+        if (isMine) {
+          if (zone.completedToday) {
+            boxStyle = 'background-color: #dcfce7; color: #14532d; border-color: #16a34a; box-shadow: 0 4px 10px rgba(22,163,74,0.22); z-index: 15;';
+          } else if (isBadal) {
+            boxStyle = 'background-color: #fef3c7; color: #78350f; border-color: #d97706; box-shadow: 0 4px 10px rgba(217,119,6,0.22); z-index: 15;';
+          } else {
+            boxStyle = 'background-color: #fee2e2; color: #7f1d1d; border-color: #dc2626; box-shadow: 0 4px 10px rgba(220,38,38,0.2); z-index: 15;';
+          }
+        }
+
+        const box = document.createElement('div');
+        box.className = `absolute rounded-lg border-2 flex flex-col items-center justify-center text-center px-1 overflow-hidden select-none transition ${isMine ? 'cursor-pointer opacity-100' : 'opacity-35'}`;
+        box.style.cssText = `left:${left}px; top:${top}px; width:${width}px; height:${height}px; ${boxStyle}`;
+
+        const statusBadge = isMine && height >= 36
+          ? `<span class="mt-0.5 px-1.5 py-0.2 rounded-full text-[9px] font-extrabold text-white truncate max-w-full ${zone.completedToday ? 'bg-emerald-600' : (isBadal ? 'bg-amber-600' : 'bg-rose-600')}">${zone.completedToday ? '✅ Bersih' : (isBadal ? '🔄 Badal' : '⏳ Belum')}</span>`
+          : '';
+
+        box.innerHTML = `
+          <span class="text-[10px] font-extrabold leading-tight break-words line-clamp-2">${zone.name}</span>
+          ${statusBadge}
+        `;
+
+        box.addEventListener('click', () => {
+          if (!isMine) {
+            showToast(`${zone.name} (Area petugas lain)`, 'warning');
+            return;
+          }
+          if (zone.completedToday) {
+            showToast(`${zone.name} sudah ditandai bersih hari ini.`);
+          } else {
+            openCleanReportModal(zone.id);
+          }
+        });
+
+        canvas.appendChild(box);
+      });
+    }
+
     function toggleMobileHistorySection() {
       const sec = document.getElementById('mob-sec-history');
       if (sec) sec.classList.toggle('hidden');
@@ -3590,6 +3684,8 @@
           }).join('');
         }
       }
+
+      renderMobileStaffMap(selectedStaffId);
 
       const issueStatusList = document.getElementById('mobile-issue-status-list');
       if (issueStatusList) {
