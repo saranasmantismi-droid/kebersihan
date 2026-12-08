@@ -48,6 +48,12 @@
       body {
         background: #ffffff !important;
       }
+      #print-report-container {
+        display: block !important;
+      }
+      #main-app-header, #waka-urgent-banner, #view-map, #view-mobile, #view-gallery, #view-recap, #view-loans, #view-assets {
+        display: none !important;
+      }
     }
     .done-stamp-badge {
       border: 3px solid #dc2626;
@@ -62,12 +68,12 @@
 <body class="min-h-screen flex flex-col">
 
   <!-- TOAST NOTIFICATION -->
-  <div id="toast-container" class="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toast-container" class="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none no-print"></div>
 
   <!-- ===================================================================== -->
   <!-- HALAMAN LOGIN PERAN & OTENTIKASI                                      -->
   <!-- ===================================================================== -->
-  <div id="login-screen" class="fixed inset-0 z-50 bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+  <div id="login-screen" class="fixed inset-0 z-50 bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto no-print">
     <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200 my-auto">
       <div class="bg-gradient-to-r from-emerald-700 to-teal-700 px-6 py-5 text-white text-center">
         <div class="w-12 h-12 rounded-2xl bg-white/15 mx-auto mb-2 flex items-center justify-center text-2xl">🏫</div>
@@ -278,10 +284,10 @@
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
-        <span id="mob-cloud-badge" class="px-2 py-0.5 rounded-full bg-slate-100 text-[10px] font-bold text-slate-500">v3.2 • Live</span>
-        <button type="button" onclick="setMobileBottomTab('riwayat')" class="relative w-9 h-9 rounded-full bg-slate-50 hover:bg-slate-100 flex items-center justify-center text-slate-700" title="Notifikasi & Status">
+        <span id="mob-cloud-badge" class="px-2 py-0.5 rounded-full bg-slate-100 text-[10px] font-bold text-slate-500">v3.3 • Live</span>
+        <button type="button" onclick="setMobileBottomTab('riwayat')" class="relative w-9 h-9 rounded-full bg-slate-50 hover:bg-slate-100 flex items-center justify-center text-slate-700" title="Notifikasi & Progres Kendala">
           <span class="text-base">🔔</span>
-          <span id="mob-notif-dot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500"></span>
+          <span id="mob-notif-dot" class="hidden absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-white"></span>
         </button>
       </div>
     </div>
@@ -368,7 +374,7 @@
 
           <!-- Link Bawah Kartu: Lihat Riwayat Presensi -->
           <button type="button" onclick="setMobileBottomTab('riwayat')" class="w-full py-3 border-t border-slate-100 text-xs font-extrabold text-sky-600 hover:bg-sky-50/50 transition">
-            Lihat riwayat presensi
+            Lihat riwayat presensi & progres kendala
           </button>
         </section>
 
@@ -378,9 +384,12 @@
             <div class="w-14 h-14 rounded-2xl bg-white shadow-xs border border-slate-100 flex items-center justify-center text-2xl group-active:scale-95 transition">🧹</div>
             <span class="text-[10px] font-extrabold text-sky-900 leading-tight uppercase">TUGAS<br/>BERSIH</span>
           </button>
-          <button type="button" onclick="setMobileBottomTab('denah')" class="flex flex-col items-center gap-1.5 group">
-            <div class="w-14 h-14 rounded-2xl bg-white shadow-xs border border-slate-100 flex items-center justify-center text-2xl group-active:scale-95 transition">🗺️</div>
-            <span class="text-[10px] font-extrabold text-sky-900 leading-tight uppercase">DENAH<br/>PLOTTING</span>
+          <button type="button" onclick="setMobileBottomTab('riwayat')" class="relative flex flex-col items-center gap-1.5 group">
+            <div class="relative w-14 h-14 rounded-2xl bg-white shadow-xs border border-slate-100 flex items-center justify-center text-2xl group-active:scale-95 transition">
+              <span>⚠️</span>
+              <span id="mob-home-issue-badge" class="hidden absolute -top-1.5 -right-1.5 px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[9px] font-black shadow">0</span>
+            </div>
+            <span class="text-[10px] font-extrabold text-rose-800 leading-tight uppercase">LAPOR &<br/>KENDALA</span>
           </button>
           <button type="button" onclick="openLeaveRequestModal()" class="flex flex-col items-center gap-1.5 group">
             <div class="w-14 h-14 rounded-2xl bg-white shadow-xs border border-slate-100 flex items-center justify-center text-2xl group-active:scale-95 transition">🤒</div>
@@ -470,14 +479,27 @@
       </div>
 
       <!-- ================================================================= -->
-      <!-- HALAMAN 4 (BOTTOM TAB: RIWAYAT) - RIWAYAT PRESENSI & KENDALA      -->
+      <!-- HALAMAN 4 (BOTTOM TAB: RIWAYAT) - TRACKING KENDALA & PRESENSI     -->
       <!-- ================================================================= -->
       <div id="mob-page-riwayat" class="hidden space-y-3">
+        <!-- Kartu Pusat Tracking Laporan Kendala -->
+        <section class="bg-white rounded-3xl border border-slate-100 p-4 shadow-xs space-y-3 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900">⚠️ Monitoring & Progres Kendala</h3>
+              <p class="text-[10px] text-slate-500">Pantau tanggal lapor, proses perbaikan & tanggal selesai</p>
+            </div>
+            <button type="button" onclick="openIssueReportModal('')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-[11px] shadow-2xs shrink-0">
+              + Lapor Baru
+            </button>
+          </div>
+          <div id="mobile-issue-status-list" class="space-y-2.5"></div>
+        </section>
+
+        <!-- Riwayat Presensi Saya -->
         <section id="mob-sec-history" class="bg-white rounded-3xl border border-slate-100 p-4 shadow-xs space-y-3 text-xs">
           <h3 class="text-sm font-extrabold text-slate-900">📜 Riwayat Presensi Saya</h3>
           <div id="mobile-personal-att-history" class="space-y-2"></div>
-          <div class="pt-3 border-t border-slate-100 text-sm font-extrabold text-slate-900">⚠️ Status Laporan Kendala Saya</div>
-          <div id="mobile-issue-status-list" class="space-y-2"></div>
         </section>
       </div>
 
@@ -526,9 +548,10 @@
         <span class="text-xl leading-none">🗺️</span>
         <span class="text-[8px] font-black tracking-tight mt-0.5">DENAH</span>
       </button>
-      <button type="button" onclick="setMobileBottomTab('riwayat')" id="mob-nav-riwayat" class="flex flex-col items-center justify-center py-1 px-2 text-slate-400 font-bold text-[10px]">
+      <button type="button" onclick="setMobileBottomTab('riwayat')" id="mob-nav-riwayat" class="relative flex flex-col items-center justify-center py-1 px-2 text-slate-400 font-bold text-[10px]">
         <span class="text-lg leading-none">📜</span>
         <span class="mt-0.5">Riwayat</span>
+        <span id="mob-nav-issue-badge" class="hidden absolute top-0.5 right-0.5 px-1 rounded-full bg-rose-600 text-white text-[8px] font-black">0</span>
       </button>
       <button type="button" onclick="setMobileBottomTab('akun')" id="mob-nav-akun" class="flex flex-col items-center justify-center py-1 px-2 text-slate-400 font-bold text-[10px]">
         <span class="text-lg leading-none">👤</span>
@@ -670,17 +693,22 @@
 
     <!-- Daftar Laporan Kendala -->
     <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-3">
-      <h3 class="text-sm font-extrabold text-slate-900">⚠️ Daftar Laporan Kendala & Kerusakan Fasilitas</h3>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="text-sm font-extrabold text-slate-900">⚠️ Daftar Laporan Kendala & Kerusakan Fasilitas</h3>
+          <p class="text-[11px] text-slate-500">Mencatat tanggal pelaporan, proses perbaikan, hingga tanggal selesai ditangani</p>
+        </div>
+      </div>
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-xs">
           <thead>
             <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
-              <th class="py-2.5 px-3 font-extrabold">Area & Waktu</th>
+              <th class="py-2.5 px-3 font-extrabold">Area & Tgl Pelaporan</th>
               <th class="py-2.5 px-3 font-extrabold">Pelapor</th>
               <th class="py-2.5 px-3 font-extrabold">Kategori & Detail</th>
               <th class="py-2.5 px-3 font-extrabold">Foto</th>
-              <th class="py-2.5 px-3 font-extrabold">Status</th>
-              <th class="py-2.5 px-3 font-extrabold">Aksi</th>
+              <th class="py-2.5 px-3 font-extrabold">Status & Tgl Selesai</th>
+              <th class="py-2.5 px-3 font-extrabold no-print">Aksi</th>
             </tr>
           </thead>
           <tbody id="recap-issues-tbody" class="divide-y divide-slate-100"></tbody>
@@ -688,6 +716,11 @@
       </div>
     </div>
   </main>
+
+  <!-- ===================================================================== -->
+  <!-- CONTAINER KHUSUS CETAK LAPORAN PDF WAKA SARPRAS                       -->
+  <!-- ===================================================================== -->
+  <section id="print-report-container" class="hidden p-6 bg-white text-slate-900 text-xs space-y-4"></section>
 
   <!-- ===================================================================== -->
   <!-- TAB 5: PEMINJAMAN SARPRAS                                             -->
@@ -859,7 +892,7 @@
   <!-- ===================================================================== -->
   <!-- MODAL 1: PENGATURAN KONEKSI GOOGLE SHEETS + DRIVE                     -->
   <!-- ===================================================================== -->
-  <div id="cloud-settings-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="cloud-settings-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200">
       <div class="px-5 py-4 bg-sky-800 text-white flex items-center justify-between">
         <div>
@@ -895,7 +928,7 @@
   <!-- ===================================================================== -->
   <!-- MODAL 2: EDIT AREA / PLOTTING PETUGAS                                 -->
   <!-- ===================================================================== -->
-  <div id="zone-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="zone-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
       <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
         <h3 class="text-base font-extrabold" id="zone-modal-title">Edit Area</h3>
@@ -942,7 +975,7 @@
   <!-- ===================================================================== -->
   <!-- MODAL 3: TAMBAH RUANG BARU DI DENAH                                   -->
   <!-- ===================================================================== -->
-  <div id="add-zone-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="add-zone-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
       <div class="px-5 py-4 bg-emerald-700 text-white flex items-center justify-between">
         <h3 class="text-base font-extrabold">+ Tambah Ruang Baru ke Denah</h3>
@@ -986,7 +1019,7 @@
   <!-- ===================================================================== -->
   <!-- MODAL 4: KELOLA PENGGUNA MANUAL, STAFF SARPRAS & PETUGAS              -->
   <!-- ===================================================================== -->
-  <div id="staff-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+  <div id="staff-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto no-print">
     <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden border border-slate-200 my-auto">
       <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
         <h3 class="text-base font-extrabold">👥 Kelola Pengguna, Staff Sarpras & Petugas</h3>
@@ -1037,7 +1070,7 @@
   <!-- ===================================================================== -->
   <!-- MODAL 14: PENGATURAN BADAL SEMENTARA                                  -->
   <!-- ===================================================================== -->
-  <div id="badal-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+  <div id="badal-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto no-print">
     <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden border border-slate-200 my-auto">
       <div class="px-5 py-4 bg-amber-600 text-white flex items-center justify-between">
         <h3 class="text-base font-extrabold">🔄 Pengaturan Badal / Pengalihan Tugas Sementara</h3>
@@ -1088,7 +1121,7 @@
   <!-- ===================================================================== -->
   <!-- MODAL 5: ATUR PETUGAS SEKALIGUS (BATCH ASSIGN)                        -->
   <!-- ===================================================================== -->
-  <div id="batch-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="batch-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
       <div class="px-5 py-4 bg-indigo-700 text-white flex items-center justify-between">
         <h3 class="text-base font-extrabold">☑️ Atur Petugas untuk <span id="batch-modal-count">0</span> Area Terpilih</h3>
@@ -1119,7 +1152,7 @@
   <!-- ===================================================================== -->
   <!-- MODAL 6: LAPORAN SELESAI BERSIH (FOTO SEBELUM & SESUDAH)              -->
   <!-- ===================================================================== -->
-  <div id="clean-report-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+  <div id="clean-report-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto no-print">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200 my-auto">
       <div class="px-5 py-4 bg-emerald-700 text-white flex items-center justify-between">
         <div>
@@ -1184,7 +1217,7 @@
   </div>
 
   <!-- MODAL LIGHTBOX PRATINJAU FOTO UKURAN PENUH -->
-  <div id="photo-lightbox-modal" onclick="closePhotoLightbox()" class="fixed inset-0 z-[60] hidden bg-slate-950/85 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="photo-lightbox-modal" onclick="closePhotoLightbox()" class="fixed inset-0 z-[60] hidden bg-slate-950/85 backdrop-blur-xs flex items-center justify-center p-4 no-print">
     <div onclick="event.stopPropagation()" class="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl border border-slate-700">
       <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between">
         <div>
@@ -1200,8 +1233,8 @@
   </div>
 
   <!-- MODAL 7: LAPOR KENDALA / KERUSAKAN FASILITAS -->
-  <div id="issue-report-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
+  <div id="issue-report-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto no-print">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200 my-auto">
       <div class="px-5 py-4 bg-rose-700 text-white flex items-center justify-between">
         <div>
           <h3 class="text-base font-extrabold">⚠️ Lapor Kendala / Kerusakan Fasilitas</h3>
@@ -1210,6 +1243,10 @@
         <button onclick="closeIssueReportModal()" class="w-8 h-8 rounded-lg bg-rose-800 text-white flex items-center justify-center font-bold">✕</button>
       </div>
       <div class="p-5 space-y-3 text-xs">
+        <div id="issue-zone-picker-wrap">
+          <label class="block font-bold text-slate-700 mb-1">Pilih Ruang / Area Kendala:</label>
+          <select id="issue-zone-select" onchange="document.getElementById('issue-modal-zone-name').textContent = this.options[this.selectedIndex]?.text || '-'" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold"></select>
+        </div>
         <div>
           <label class="block font-bold text-slate-700 mb-1">Kategori Kendala:</label>
           <select id="issue-category-select" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold">
@@ -1249,7 +1286,7 @@
   </div>
 
   <!-- MODAL 8: PENGATURAN PIN WAKA & STAFF -->
-  <div id="pin-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="pin-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden border border-slate-200">
       <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
         <h3 class="text-base font-extrabold">🔑 Pengaturan PIN Akses</h3>
@@ -1272,7 +1309,7 @@
   </div>
 
   <!-- MODAL 9: PENYELESAIAN KENDALA & PEMOTONGAN STOK ASET SARANA -->
-  <div id="resolve-issue-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="resolve-issue-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200">
       <div class="px-5 py-4 bg-emerald-700 text-white flex items-center justify-between">
         <div>
@@ -1282,14 +1319,20 @@
         <button onclick="closeResolveIssueModal()" class="w-8 h-8 rounded-lg bg-emerald-800 text-white flex items-center justify-center font-bold">✕</button>
       </div>
       <div class="p-5 space-y-3.5 text-xs">
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200" id="resolve-issue-summary"></div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1" id="resolve-issue-summary"></div>
 
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">Status Penanganan:</label>
-          <select id="resolve-status-select" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold">
-            <option value="Sedang Diproses">⏳ Sedang Diproses / Dicek Lapangan</option>
-            <option value="Selesai Ditangani" selected>✅ Selesai Ditangani (Potong Stok Jika Pakai Barang)</option>
-          </select>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Status Penanganan:</label>
+            <select id="resolve-status-select" onchange="toggleResolveDateInput()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold">
+              <option value="Sedang Diproses">⏳ Sedang Diproses / Dicek Lapangan</option>
+              <option value="Selesai Ditangani" selected>✅ Selesai Ditangani (Potong Stok Jika Pakai Barang)</option>
+            </select>
+          </div>
+          <div id="resolve-date-wrap">
+            <label class="block font-bold text-slate-700 mb-1">Tanggal Selesai Ditangani:</label>
+            <input type="date" id="resolve-date-input" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold" />
+          </div>
         </div>
 
         <div class="p-3.5 rounded-xl bg-sky-50/70 border border-sky-200 space-y-2.5">
@@ -1308,7 +1351,7 @@
         </div>
 
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Catatan Tindakan (Tampil ke HP Petugas):</label>
+          <label class="block font-bold text-slate-700 mb-1">Catatan Tindakan (Tampil ke HP Petugas & Laporan PDF):</label>
           <input type="text" id="resolve-handler-note" placeholder="Contoh: Keran patah sudah diganti unit baru dari gudang Sarpras." class="w-full px-3 py-2 rounded-xl border border-slate-300" />
         </div>
 
@@ -1320,7 +1363,7 @@
   </div>
 
   <!-- MODAL 10: UBAH FOTO PROFIL PENGGUNA AKTIF -->
-  <div id="profile-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="profile-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden border border-slate-200">
       <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
         <div>
@@ -1349,12 +1392,12 @@
   </div>
 
   <!-- MODAL 11: PENGATURAN FILTER CETAK LAPORAN PDF -->
-  <div id="pdf-options-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="pdf-options-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
       <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
         <div>
           <h3 class="text-base font-extrabold">🖨️ Pengaturan Cetak Laporan PDF</h3>
-          <p class="text-xs text-slate-300">Tentukan petugas, periode laporan, dan rincian badal</p>
+          <p class="text-xs text-slate-300">Tentukan petugas, periode laporan & rekap kendala</p>
         </div>
         <button onclick="closePdfOptionsModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center font-bold">✕</button>
       </div>
@@ -1413,7 +1456,7 @@
   </div>
 
   <!-- MODAL 12: PENGAJUAN IZIN / SAKIT DARI HP PETUGAS -->
-  <div id="leave-request-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="leave-request-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
       <div class="px-5 py-4 bg-amber-600 text-white flex items-center justify-between">
         <div>
@@ -1462,7 +1505,7 @@
   </div>
 
   <!-- MODAL 13: INPUT / KOREKSI ABSENSI MANUAL OLEH WAKA SARANA (TANPA GPS) -->
-  <div id="manual-attendance-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="manual-attendance-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
       <div class="px-5 py-4 bg-emerald-800 text-white flex items-center justify-between">
         <div>
@@ -1536,7 +1579,10 @@
     let cloudSyncDebounceTimer = null;
     let cloudBackgroundPollTimer = null;
     let isCloudSyncInFlight = false;
+    let hasPendingLocalChanges = false;
+    let lastLocalMutationAt = 0;
     let lastKnownPendingNotifCount = -1;
+    let locallyDeletedLogIds = new Set();
 
     let gpsState = {
       lat: null,
@@ -1760,6 +1806,21 @@
       return `${y}-${m}-${d}`;
     }
 
+    function normalizeISODate(val) {
+      if (!val) return '';
+      const str = String(val).trim();
+      if (/^\d{4}-\d{2}-\d{2}/.test(str)) return str.slice(0, 10);
+      const parsed = new Date(str);
+      if (!isNaN(parsed.getTime())) {
+        return `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, '0')}-${String(parsed.getDate()).padStart(2, '0')}`;
+      }
+      return str;
+    }
+
+    function normalizeBool(val) {
+      return val === true || String(val).trim().toUpperCase() === 'TRUE' || val === 1 || String(val) === '1';
+    }
+
     function getCurrentMonthISO() {
       return getTodayISO().slice(0, 7);
     }
@@ -1775,13 +1836,22 @@
     }
 
     function formatIndonesianDateWithDay(isoDate) {
-      if (!isoDate) return '-';
-      const parts = isoDate.split('-');
-      if (parts.length !== 3) return isoDate;
+      const norm = normalizeISODate(isoDate);
+      if (!norm) return '-';
+      const parts = norm.split('-');
+      if (parts.length !== 3) return norm;
       const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
       const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
       const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
       return `${days[dt.getDay()]}, ${dt.getDate()} ${months[dt.getMonth()]} ${dt.getFullYear()}`;
+    }
+
+    function formatDateTimeBadge(dateTimeStr) {
+      if (!dateTimeStr) return '-';
+      const str = String(dateTimeStr).trim();
+      const datePart = normalizeISODate(str);
+      const timePart = str.length > 10 ? str.slice(11).trim() : '';
+      return timePart ? `${formatIndonesianDateWithDay(datePart)} (${timePart})` : formatIndonesianDateWithDay(datePart);
     }
 
     function showToast(msg, type = 'success') {
@@ -1810,7 +1880,7 @@
     }
 
     function getStaffById(id) {
-      return (appState.staff || []).find(s => s.id === id) || null;
+      return (appState.staff || []).find(s => String(s.id) === String(id)) || null;
     }
 
     function getEffectiveAssignee(zone) {
@@ -1823,11 +1893,17 @@
     }
 
     function isZoneCompletedOnDate(zone, targetDate) {
+      const normTarget = normalizeISODate(targetDate);
       const todayIso = getTodayISO();
-      if (targetDate === todayIso && zone.completedToday && zone.lastCleaned && zone.lastCleaned.startsWith(todayIso)) {
+      const logs = Array.isArray(appState.cleaningLogs) ? appState.cleaningLogs : [];
+      if (logs.some(l => String(l.zoneId) === String(zone.id) && normalizeISODate(l.date) === normTarget)) {
         return true;
       }
-      return (appState.cleaningLogs || []).some(l => l.zoneId === zone.id && l.date === targetDate);
+      const isDoneFlag = normalizeBool(zone.completedToday);
+      if (normTarget === todayIso && isDoneFlag && zone.lastCleaned && normalizeISODate(zone.lastCleaned) === todayIso) {
+        return true;
+      }
+      return false;
     }
 
     function isLateArrival(checkInHMS) {
@@ -1844,7 +1920,7 @@
     }
 
     // =========================================================================
-    // PENYIMPANAN LOKAL & GOOGLE SHEETS / DRIVE CLOUD SYNC
+    // PENYIMPANAN LOKAL & GOOGLE SHEETS / DRIVE CLOUD SYNC (ANTI-OVERWRITE)
     // =========================================================================
     function buildDefaultZones() {
       return RAW_EXCEL_ZONES.map((raw, idx) => {
@@ -1897,9 +1973,7 @@
 
       const todayIso = getTodayISO();
       appState.zones.forEach(z => {
-        if (z.completedToday && (!z.lastCleaned || !z.lastCleaned.startsWith(todayIso))) {
-          z.completedToday = false;
-        }
+        z.completedToday = isZoneCompletedOnDate(z, todayIso);
       });
     }
 
@@ -1911,11 +1985,16 @@
       }
       updateNavBadges();
       renderWakaNotifications();
-      if (!skipCloudSync && cloudConfig.webAppUrl && cloudConfig.autoSync) {
-        clearTimeout(cloudSyncDebounceTimer);
-        cloudSyncDebounceTimer = setTimeout(() => {
-          pushToGoogleSheets(false);
-        }, 350);
+      if (!skipCloudSync) {
+        hasPendingLocalChanges = true;
+        lastLocalMutationAt = Date.now();
+        if (cloudConfig.webAppUrl && cloudConfig.autoSync) {
+          clearTimeout(cloudSyncDebounceTimer);
+          cloudSyncDebounceTimer = setTimeout(() => {
+            cloudSyncDebounceTimer = null;
+            pushToGoogleSheets(false);
+          }, 300);
+        }
       }
     }
 
@@ -1999,15 +2078,142 @@
       }
     }
 
+    function mergeArrayById(localArr, remoteArr, deletedIdsSet = null) {
+      const map = new Map();
+      (remoteArr || []).forEach(item => {
+        if (!item || !item.id) return;
+        const idStr = String(item.id);
+        if (deletedIdsSet && deletedIdsSet.has(idStr)) return;
+        map.set(idStr, item);
+      });
+      (localArr || []).forEach(item => {
+        if (!item || !item.id) return;
+        const idStr = String(item.id);
+        if (deletedIdsSet && deletedIdsSet.has(idStr)) return;
+        const existing = map.get(idStr);
+        if (!existing) {
+          map.set(idStr, item);
+        } else {
+          const merged = { ...existing, ...item };
+          if (existing.beforePhoto && String(existing.beforePhoto).startsWith('http') && (!item.beforePhoto || String(item.beforePhoto).startsWith('data:'))) {
+            merged.beforePhoto = existing.beforePhoto;
+          }
+          if (existing.afterPhoto && String(existing.afterPhoto).startsWith('http') && (!item.afterPhoto || String(item.afterPhoto).startsWith('data:'))) {
+            merged.afterPhoto = existing.afterPhoto;
+          }
+          if (existing.photo && String(existing.photo).startsWith('http') && (!item.photo || String(item.photo).startsWith('data:'))) {
+            merged.photo = existing.photo;
+          }
+          map.set(idStr, merged);
+        }
+      });
+      return Array.from(map.values());
+    }
+
+    function applyNormalizedRemoteData(d, preserveLocalPending = false) {
+      const todayIso = getTodayISO();
+
+      if (Array.isArray(d.staff) && d.staff.length > 0 && !preserveLocalPending) {
+        appState.staff = d.staff;
+      }
+
+      if (Array.isArray(d.cleaningLogs)) {
+        const normRemoteLogs = d.cleaningLogs.map(l => ({
+          ...l,
+          date: normalizeISODate(l.date),
+          isBadal: normalizeBool(l.isBadal)
+        }));
+        appState.cleaningLogs = mergeArrayById(appState.cleaningLogs, normRemoteLogs, locallyDeletedLogIds);
+      }
+
+      if (Array.isArray(d.attendanceLogs)) {
+        const normRemoteAtt = d.attendanceLogs.map(a => ({
+          ...a,
+          date: normalizeISODate(a.date),
+          isLate: normalizeBool(a.isLate)
+        }));
+        appState.attendanceLogs = mergeArrayById(appState.attendanceLogs, normRemoteAtt);
+      }
+
+      if (Array.isArray(d.issues)) {
+        const normRemoteIssues = d.issues.map(iss => ({
+          ...iss,
+          resolved: normalizeBool(iss.resolved),
+          resolvedAt: iss.resolvedAt || ''
+        }));
+        appState.issues = mergeArrayById(appState.issues, normRemoteIssues);
+      }
+
+      if (Array.isArray(d.loans)) {
+        const normRemoteLoans = d.loans.map(l => ({
+          ...l,
+          borrowDate: normalizeISODate(l.borrowDate),
+          returnDate: normalizeISODate(l.returnDate),
+          actualReturnDate: normalizeISODate(l.actualReturnDate),
+          rooms: Array.isArray(l.rooms) ? l.rooms : [],
+          items: Array.isArray(l.items) ? l.items : []
+        }));
+        appState.loans = mergeArrayById(appState.loans, normRemoteLoans);
+      }
+
+      if (Array.isArray(d.assetLogs)) {
+        appState.assetLogs = mergeArrayById(appState.assetLogs, d.assetLogs);
+      }
+
+      if (!preserveLocalPending) {
+        if (Array.isArray(d.assets) && d.assets.length > 0) {
+          appState.assets = d.assets.map(a => ({ ...a, stock: Number(a.stock), minStock: Number(a.minStock) }));
+        }
+        if (Array.isArray(d.sarpras) && d.sarpras.length > 0) appState.sarpras = d.sarpras;
+        if (Array.isArray(d.customUsers)) appState.customUsers = d.customUsers;
+        if (Array.isArray(d.savedMapSnapshot) && d.savedMapSnapshot.length > 0) appState.savedMapSnapshot = d.savedMapSnapshot;
+        if (d.wakaProfile) appState.wakaProfile = d.wakaProfile;
+        if (d.badalAssignments) appState.badalAssignments = d.badalAssignments;
+        if (d.pins) appState.pins = d.pins;
+
+        if (Array.isArray(d.zones) && d.zones.length > 0) {
+          const localZoneMap = new Map((appState.zones || []).map(z => [String(z.id), z]));
+          appState.zones = d.zones.map(z => {
+            const localZ = localZoneMap.get(String(z.id));
+            const remoteDone = normalizeBool(z.completedToday) && normalizeISODate(z.lastCleaned) === todayIso;
+            const localDone = localZ && normalizeBool(localZ.completedToday) && normalizeISODate(localZ.lastCleaned) === todayIso;
+            const hasLogToday = (appState.cleaningLogs || []).some(l => String(l.zoneId) === String(z.id) && normalizeISODate(l.date) === todayIso);
+            const isDoneToday = !locallyDeletedLogIds.has(`${z.id}_${todayIso}`) && (remoteDone || localDone || hasLogToday);
+            return {
+              ...z,
+              r1: Number(z.r1), c1: Number(z.c1), r2: Number(z.r2), c2: Number(z.c2),
+              completedToday: isDoneToday,
+              lastCleaned: isDoneToday ? (z.lastCleaned || localZ?.lastCleaned || `${todayIso} ${getCurrentTimeHM()}`) : ''
+            };
+          });
+        }
+      } else {
+        appState.zones.forEach(z => {
+          z.completedToday = isZoneCompletedOnDate(z, todayIso);
+        });
+      }
+    }
+
     async function pushToGoogleSheets(manualNotify = true) {
       if (!cloudConfig.webAppUrl) {
         if (manualNotify) showToast('Masukkan URL Web App terlebih dahulu.', 'warning');
         return;
       }
+      if (isCloudSyncInFlight) return;
       isCloudSyncInFlight = true;
+      const syncStartedAt = Date.now();
       updateCloudStatusIndicator();
       try {
         if (manualNotify) showToast('Menyimpan seluruh data & foto ke Google Sheets + Drive...');
+
+        try {
+          const preRes = await fetch(`${cloudConfig.webAppUrl}?action=pullAll&t=${Date.now()}`);
+          const preJson = await preRes.json();
+          if (preJson && preJson.ok && preJson.data) {
+            applyNormalizedRemoteData(preJson.data, true);
+          }
+        } catch (e) {}
+
         const res = await fetch(cloudConfig.webAppUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -2031,6 +2237,10 @@
             }
             localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
           }
+          if (lastLocalMutationAt <= syncStartedAt) {
+            hasPendingLocalChanges = false;
+            locallyDeletedLogIds.clear();
+          }
           cloudConfig.lastSyncedAt = `${getTodayISO()} ${getCurrentTimeHMS()}`;
           localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify(cloudConfig));
           if (manualNotify) showToast('Seluruh data & foto berhasil tersimpan ke Google Sheets + Drive!');
@@ -2042,39 +2252,30 @@
       } finally {
         isCloudSyncInFlight = false;
         updateCloudStatusIndicator();
+        if (hasPendingLocalChanges && cloudConfig.autoSync) {
+          pushToGoogleSheets(false);
+        }
       }
     }
 
     async function pullFromGoogleSheets(manualNotify = true) {
       if (!cloudConfig.webAppUrl || isCloudSyncInFlight) return;
+      if (!manualNotify && (hasPendingLocalChanges || cloudSyncDebounceTimer !== null)) {
+        if (cloudConfig.autoSync && !isCloudSyncInFlight) {
+          pushToGoogleSheets(false);
+        }
+        return;
+      }
+      const pullStartedAt = Date.now();
       try {
         if (manualNotify) showToast('Menarik data terbaru dari Google Sheets...');
         const res = await fetch(`${cloudConfig.webAppUrl}?action=pullAll&t=${Date.now()}`);
         const json = await res.json();
+        if (!manualNotify && (hasPendingLocalChanges || lastLocalMutationAt > pullStartedAt)) {
+          return;
+        }
         if (json && json.ok && json.data) {
-          const d = json.data;
-          if (Array.isArray(d.staff) && d.staff.length > 0) appState.staff = d.staff;
-          if (Array.isArray(d.zones) && d.zones.length > 0) {
-            const todayIso = getTodayISO();
-            appState.zones = d.zones.map(z => ({
-              ...z,
-              r1: Number(z.r1), c1: Number(z.c1), r2: Number(z.r2), c2: Number(z.c2),
-              completedToday: Boolean(z.completedToday) && String(z.lastCleaned || '').startsWith(todayIso)
-            }));
-          }
-          if (Array.isArray(d.cleaningLogs)) appState.cleaningLogs = d.cleaningLogs;
-          if (Array.isArray(d.attendanceLogs)) appState.attendanceLogs = d.attendanceLogs;
-          if (Array.isArray(d.issues)) appState.issues = d.issues;
-          if (Array.isArray(d.loans)) appState.loans = d.loans;
-          if (Array.isArray(d.assets) && d.assets.length > 0) appState.assets = d.assets;
-          if (Array.isArray(d.assetLogs)) appState.assetLogs = d.assetLogs;
-          if (Array.isArray(d.sarpras) && d.sarpras.length > 0) appState.sarpras = d.sarpras;
-          if (Array.isArray(d.customUsers)) appState.customUsers = d.customUsers;
-          if (Array.isArray(d.savedMapSnapshot) && d.savedMapSnapshot.length > 0) appState.savedMapSnapshot = d.savedMapSnapshot;
-          if (d.wakaProfile) appState.wakaProfile = d.wakaProfile;
-          if (d.badalAssignments) appState.badalAssignments = d.badalAssignments;
-          if (d.pins) appState.pins = d.pins;
-
+          applyNormalizedRemoteData(json.data, false);
           saveState(true);
           refreshCurrentTabWithoutResettingLogin();
           cloudConfig.lastSyncedAt = `${getTodayISO()} ${getCurrentTimeHMS()}`;
@@ -2193,7 +2394,7 @@
         <div class="p-3 bg-rose-50/40 space-y-1.5">
           <div class="flex items-center justify-between">
             <span class="font-extrabold text-rose-800">⚠️ Kendala: ${iss.zoneName}</span>
-            <span class="text-[10px] text-slate-500">${iss.createdAt || ''}</span>
+            <span class="text-[10px] text-slate-500">Dilaporkan: ${iss.createdAt || '-'}</span>
           </div>
           <div class="text-slate-700"><strong>${iss.staffName}:</strong> ${iss.desc}</div>
           <button type="button" onclick="toggleWakaNotifDropdown(false); switchMainTab('recap'); openResolveIssueModal('${iss.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-extrabold text-[10px]">
@@ -3300,12 +3501,13 @@
         const navBtn = document.getElementById(`mob-nav-${t}`);
         if (navBtn && t !== 'denah') {
           navBtn.className = t === tabName
-            ? 'flex flex-col items-center justify-center py-1 px-2 text-sky-600 font-extrabold text-[10px]'
-            : 'flex flex-col items-center justify-center py-1 px-2 text-slate-400 font-bold text-[10px]';
+            ? 'relative flex flex-col items-center justify-center py-1 px-2 text-sky-600 font-extrabold text-[10px]'
+            : 'relative flex flex-col items-center justify-center py-1 px-2 text-slate-400 font-bold text-[10px]';
         }
       });
       if (tabName === 'denah') renderMobileStaffMap();
       if (tabName === 'tugas') renderMobileTaskList();
+      if (tabName === 'riwayat') renderMobileView();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -3499,6 +3701,69 @@
       }).join('');
     }
 
+    function renderMobileIssueStepperCard(iss) {
+      const isResolved = normalizeBool(iss.resolved) || iss.status === 'Selesai Ditangani';
+      const isProcessing = !isResolved && (iss.status === 'Sedang Diproses');
+      const step1Done = true;
+      const step2Done = isProcessing || isResolved;
+      const step3Done = isResolved;
+
+      return `
+        <div class="p-3.5 rounded-2xl border ${isResolved ? 'bg-emerald-50/40 border-emerald-200' : isProcessing ? 'bg-amber-50/40 border-amber-200' : 'bg-rose-50/30 border-rose-200'} space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-xs font-extrabold text-slate-900">🏫 ${iss.zoneName}</div>
+              <div class="text-[10px] font-bold text-rose-700">${iss.category || 'Kendala Sarpras'}</div>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${isResolved ? 'bg-emerald-100 text-emerald-800' : isProcessing ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800'}">
+              ${isResolved ? '✅ Selesai' : isProcessing ? '⏳ Diproses' : '📤 Terkirim'}
+            </span>
+          </div>
+
+          <p class="text-[11px] text-slate-700 leading-relaxed">${iss.desc}</p>
+
+          <!-- Timeline Tanggal Pelaporan & Tanggal Selesai -->
+          <div class="grid grid-cols-1 gap-1 p-2 rounded-xl bg-white border border-slate-200/80 text-[10px]">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-500 font-semibold">📅 Tgl Pelaporan:</span>
+              <strong class="text-slate-900 font-extrabold">${formatDateTimeBadge(iss.createdAt)}</strong>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-500 font-semibold">🏁 Tgl Selesai Ditangani:</span>
+              <strong class="${iss.resolvedAt ? 'text-emerald-700 font-extrabold' : 'text-slate-400 font-semibold'}">${iss.resolvedAt ? formatDateTimeBadge(iss.resolvedAt) : 'Belum selesai'}</strong>
+            </div>
+          </div>
+
+          <!-- Stepper Progres 3 Tahap -->
+          <div class="grid grid-cols-3 gap-1 pt-0.5 text-center text-[9px] font-extrabold">
+            <div class="p-1.5 rounded-xl ${step1Done ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-400'}">
+              <div>1. Terkirim</div>
+            </div>
+            <div class="p-1.5 rounded-xl ${step2Done ? 'bg-amber-500 text-white' : 'bg-slate-100 text-slate-400'}">
+              <div>2. Diproses</div>
+            </div>
+            <div class="p-1.5 rounded-xl ${step3Done ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-400'}">
+              <div>3. Selesai</div>
+            </div>
+          </div>
+
+          ${iss.handlerNote ? `
+            <div class="p-2 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-900">
+              <strong>🛠️ Respon Sarpras:</strong> ${iss.handlerNote}
+            </div>
+          ` : ''}
+
+          ${iss.photo ? `
+            <div>
+              <button type="button" onclick="openPhotoLightbox('${iss.photo}', 'Bukti Kendala: ${iss.zoneName}', 'Dilaporkan: ${iss.createdAt || '-'}')" class="text-[10px] font-extrabold text-sky-700 underline">
+                🖼️ Lihat Foto Bukti Kendala
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
     function renderMobileView() {
       const st = getStaffById(authState.staffId) || appState.staff[0];
       if (!st) return;
@@ -3517,7 +3782,7 @@
       if (akunCoord) akunCoord.textContent = coordText;
 
       const todayIso = getTodayISO();
-      const att = (appState.attendanceLogs || []).find(a => a.staffId === st.id && a.date === todayIso);
+      const att = (appState.attendanceLogs || []).find(a => String(a.staffId) === String(st.id) && normalizeISODate(a.date) === todayIso);
 
       const doneStamp = document.getElementById('mob-done-stamp');
       const innerIcon = document.getElementById('mob-circle-inner-icon');
@@ -3568,7 +3833,7 @@
           : 'mt-1 px-4 py-1 rounded-full bg-rose-50 text-rose-500 font-mono font-extrabold text-xs min-w-[96px]';
       }
 
-      const myHistory = (appState.attendanceLogs || []).filter(a => a.staffId === st.id).slice(0, 15);
+      const myHistory = (appState.attendanceLogs || []).filter(a => String(a.staffId) === String(st.id)).slice(0, 15);
       const histBox = document.getElementById('mobile-personal-att-history');
       if (histBox) {
         histBox.innerHTML = myHistory.length === 0
@@ -3579,16 +3844,29 @@
             </div>`).join('');
       }
 
-      const myIssues = (appState.issues || []).filter(i => i.staffId === st.id).slice(0, 8);
+      const myIssues = (appState.issues || []).filter(i => String(i.staffId) === String(st.id));
+      const openMyIssuesCount = myIssues.filter(i => !normalizeBool(i.resolved)).length;
+
+      const homeBadge = document.getElementById('mob-home-issue-badge');
+      const navBadge = document.getElementById('mob-nav-issue-badge');
+      const topDot = document.getElementById('mob-notif-dot');
+      if (homeBadge) {
+        homeBadge.textContent = openMyIssuesCount;
+        homeBadge.classList.toggle('hidden', openMyIssuesCount === 0);
+      }
+      if (navBadge) {
+        navBadge.textContent = openMyIssuesCount;
+        navBadge.classList.toggle('hidden', openMyIssuesCount === 0);
+      }
+      if (topDot) {
+        topDot.classList.toggle('hidden', openMyIssuesCount === 0);
+      }
+
       const issBox = document.getElementById('mobile-issue-status-list');
       if (issBox) {
         issBox.innerHTML = myIssues.length === 0
-          ? `<div class="text-slate-400">Belum ada laporan kendala yang Anda kirim.</div>`
-          : myIssues.map(i => `<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-              <div class="flex justify-between font-extrabold"><span>${i.zoneName}</span><span class="${i.resolved ? 'text-emerald-700' : 'text-rose-600'}">${i.status || 'Menunggu'}</span></div>
-              <div class="text-slate-600">${i.desc}</div>
-              ${i.handlerNote ? `<div class="text-[11px] text-emerald-700 font-bold">Respon Sarpras: ${i.handlerNote}</div>` : ''}
-            </div>`).join('');
+          ? `<div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center text-slate-400">Belum ada laporan kendala yang Anda kirim. Ketuk tombol <strong>+ Lapor Baru</strong> di atas untuk melapor kerusakan fasilitas.</div>`
+          : myIssues.slice(0, 20).map(i => renderMobileIssueStepperCard(i)).join('');
       }
 
       renderMobilePeriodProgress();
@@ -3600,7 +3878,7 @@
       const st = getStaffById(authState.staffId) || appState.staff[0];
       if (!st) return;
       const todayIso = getTodayISO();
-      const existing = (appState.attendanceLogs || []).find(a => a.staffId === st.id && a.date === todayIso);
+      const existing = (appState.attendanceLogs || []).find(a => String(a.staffId) === String(st.id) && normalizeISODate(a.date) === todayIso);
       if (existing) {
         showToast('Anda sudah melakukan presensi hari ini.', 'warning');
         return;
@@ -3638,7 +3916,7 @@
       const st = getStaffById(authState.staffId) || appState.staff[0];
       if (!st) return;
       const todayIso = getTodayISO();
-      const existing = (appState.attendanceLogs || []).find(a => a.staffId === st.id && a.date === todayIso && a.status === 'Hadir');
+      const existing = (appState.attendanceLogs || []).find(a => String(a.staffId) === String(st.id) && normalizeISODate(a.date) === todayIso && a.status === 'Hadir');
       if (!existing) {
         showToast('Anda belum melakukan presensi masuk hari ini.', 'warning');
         return;
@@ -3703,14 +3981,19 @@
       const st = getStaffById(authState.staffId) || appState.staff[0];
       if (!st) return;
       const today = getTodayISO();
-      appState.attendanceLogs = (appState.attendanceLogs || []).filter(a => !(a.staffId === st.id && a.date === today && a.approvalStatus === 'PENDING'));
+      (appState.attendanceLogs || []).forEach(a => {
+        if (String(a.staffId) === String(st.id) && normalizeISODate(a.date) === today && a.approvalStatus === 'PENDING') {
+          locallyDeletedLogIds.add(String(a.id));
+        }
+      });
+      appState.attendanceLogs = (appState.attendanceLogs || []).filter(a => !(String(a.staffId) === String(st.id) && normalizeISODate(a.date) === today && a.approvalStatus === 'PENDING'));
       saveState();
       renderMobileView();
       showToast('Pengajuan izin dibatalkan.');
     }
 
     function approveOrRejectLeave(attId, decision, isEarlyLeave) {
-      const rec = (appState.attendanceLogs || []).find(a => a.id === attId);
+      const rec = (appState.attendanceLogs || []).find(a => String(a.id) === String(attId));
       if (!rec) return;
       if (isEarlyLeave && rec.earlyLeaveRequest) {
         rec.earlyLeaveRequest.status = decision;
@@ -3794,12 +4077,13 @@
       const note = document.getElementById('clean-note-input').value.trim();
       const eff = getEffectiveAssignee(z);
 
+      locallyDeletedLogIds.delete(`${z.id}_${todayIso}`);
       z.completedToday = true;
       z.lastCleaned = `${todayIso} ${timeHM}`;
       z.lastNote = note;
 
       appState.cleaningLogs.unshift({
-        id: 'cln_' + Date.now(),
+        id: 'cln_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
         date: todayIso,
         time: timeHM,
         dateTime: `${todayIso} ${timeHM}`,
@@ -3829,18 +4113,48 @@
       const z = appState.zones.find(item => item.id === zoneId);
       if (!z) return;
       z.completedToday = false;
-      appState.cleaningLogs = (appState.cleaningLogs || []).filter(l => !(l.zoneId === zoneId && l.date === todayIso));
+      z.lastCleaned = '';
+      locallyDeletedLogIds.add(`${zoneId}_${todayIso}`);
+      (appState.cleaningLogs || []).forEach(l => {
+        if (String(l.zoneId) === String(zoneId) && normalizeISODate(l.date) === todayIso) {
+          locallyDeletedLogIds.add(String(l.id));
+        }
+      });
+      appState.cleaningLogs = (appState.cleaningLogs || []).filter(l => !(String(l.zoneId) === String(zoneId) && normalizeISODate(l.date) === todayIso));
       saveState();
       renderMobileView();
       showToast(`Status bersih "${z.name}" dibatalkan.`);
     }
 
-    function openIssueReportModal(zoneId) {
-      const z = appState.zones.find(item => item.id === zoneId);
-      if (!z) return;
-      uiState.activeIssueZoneId = zoneId;
+    function openIssueReportModal(zoneId = '') {
+      const pickerWrap = document.getElementById('issue-zone-picker-wrap');
+      const zoneSel = document.getElementById('issue-zone-select');
+      const st = getStaffById(authState.staffId) || appState.staff[0];
+
+      if (zoneSel) {
+        const myZones = st ? appState.zones.filter(z => getEffectiveAssignee(z).staff?.id === st.id) : [];
+        const otherZones = appState.zones.filter(z => !myZones.some(m => m.id === z.id));
+        zoneSel.innerHTML = [
+          ...myZones.map(z => `<option value="${z.id}">⭐ ${z.name} (Area Saya)</option>`),
+          ...otherZones.map(z => `<option value="${z.id}">${z.name}</option>`)
+        ].join('');
+      }
+
+      if (zoneId) {
+        const z = appState.zones.find(item => item.id === zoneId);
+        uiState.activeIssueZoneId = zoneId;
+        if (zoneSel) zoneSel.value = zoneId;
+        if (pickerWrap) pickerWrap.classList.add('hidden');
+        document.getElementById('issue-modal-zone-name').textContent = z ? z.name : '-';
+      } else {
+        if (pickerWrap) pickerWrap.classList.remove('hidden');
+        const firstVal = zoneSel ? zoneSel.value : (appState.zones[0]?.id || '');
+        uiState.activeIssueZoneId = firstVal;
+        const z = appState.zones.find(item => item.id === firstVal);
+        document.getElementById('issue-modal-zone-name').textContent = z ? z.name : 'Pilih Area';
+      }
+
       uiState.uploadedIssuePhoto = '';
-      document.getElementById('issue-modal-zone-name').textContent = z.name;
       document.getElementById('issue-desc-input').value = '';
       document.getElementById('issue-photo-preview-wrap').classList.add('hidden');
       document.getElementById('issue-report-modal').classList.remove('hidden');
@@ -3852,16 +4166,20 @@
     }
 
     function submitIssueReport() {
-      const z = appState.zones.find(item => item.id === uiState.activeIssueZoneId);
+      const selectedZoneId = uiState.activeIssueZoneId || document.getElementById('issue-zone-select')?.value;
+      const z = appState.zones.find(item => item.id === selectedZoneId);
       const st = getStaffById(authState.staffId) || appState.staff[0];
-      if (!z || !st) return;
+      if (!z || !st) {
+        showToast('Pilih ruang/area kendala terlebih dahulu.', 'error');
+        return;
+      }
       const desc = document.getElementById('issue-desc-input').value.trim();
       if (!desc) {
         showToast('Isi keterangan detail kendala terlebih dahulu.', 'error');
         return;
       }
       appState.issues.unshift({
-        id: 'iss_' + Date.now(),
+        id: 'iss_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
         zoneId: z.id,
         zoneName: z.name,
         staffId: st.id,
@@ -3872,6 +4190,7 @@
         status: 'Menunggu Tindak Lanjut',
         handlerNote: '',
         createdAt: `${getTodayISO()} ${getCurrentTimeHM()}`,
+        resolvedAt: '',
         resolved: false
       });
       saveState();
@@ -3925,9 +4244,10 @@
       const qFilter = (document.getElementById('gallery-search-input')?.value || '').trim().toLowerCase();
 
       const filtered = (appState.cleaningLogs || []).filter(l => {
-        if (dFilter && l.date !== dFilter) return false;
-        if (!dFilter && mFilter && !String(l.date || '').startsWith(mFilter)) return false;
-        if (sFilter !== 'ALL' && l.staffId !== sFilter) return false;
+        const normDate = normalizeISODate(l.date);
+        if (dFilter && normDate !== dFilter) return false;
+        if (!dFilter && mFilter && !normDate.startsWith(mFilter)) return false;
+        if (sFilter !== 'ALL' && String(l.staffId) !== String(sFilter)) return false;
         if (qFilter && !`${l.zoneName} ${l.staffName} ${l.note || ''}`.toLowerCase().includes(qFilter)) return false;
         return true;
       });
@@ -3975,7 +4295,7 @@
       const doneZones = appState.zones.filter(z => isZoneCompletedOnDate(z, today)).length;
       const pct = totalZones > 0 ? Math.round((doneZones / totalZones) * 100) : 0;
       const openIssues = (appState.issues || []).filter(i => !i.resolved).length;
-      const presentCount = (appState.attendanceLogs || []).filter(a => a.date === today && a.status === 'Hadir').length;
+      const presentCount = (appState.attendanceLogs || []).filter(a => normalizeISODate(a.date) === today && a.status === 'Hadir').length;
 
       const kpiGrid = document.getElementById('recap-kpi-grid');
       if (kpiGrid) {
@@ -4073,7 +4393,7 @@
             <tr class="hover:bg-slate-50">
               <td class="py-2.5 px-3">
                 <div class="font-extrabold text-slate-900">${iss.zoneName}</div>
-                <div class="text-[11px] text-slate-500">${iss.createdAt || '-'}</div>
+                <div class="text-[11px] text-slate-600 font-semibold mt-0.5">📅 Lapor: ${formatDateTimeBadge(iss.createdAt)}</div>
               </td>
               <td class="py-2.5 px-3 font-bold">${iss.staffName}</td>
               <td class="py-2.5 px-3">
@@ -4086,12 +4406,15 @@
                   ? `<img src="${iss.photo}" onclick="openPhotoLightbox('${iss.photo}', 'Kendala: ${iss.zoneName}', '${iss.desc.replace(/'/g, '')}')" class="w-12 h-12 object-cover rounded-lg border border-slate-200 cursor-pointer" />`
                   : `<span class="text-slate-400">Tanpa foto</span>`}
               </td>
-              <td class="py-2.5 px-3">
+              <td class="py-2.5 px-3 space-y-1">
                 ${iss.resolved
-                  ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-[10px]">✅ ${iss.status || 'Selesai'}</span>`
-                  : `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-extrabold text-[10px]">⚠️ ${iss.status || 'Menunggu'}</span>`}
+                  ? `<span class="inline-block px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-[10px]">✅ ${iss.status || 'Selesai'}</span>`
+                  : `<span class="inline-block px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-extrabold text-[10px]">⚠️ ${iss.status || 'Menunggu'}</span>`}
+                <div class="text-[10px] ${iss.resolvedAt ? 'text-emerald-700 font-bold' : 'text-slate-400'}">
+                  ${iss.resolvedAt ? `🏁 Selesai: ${formatDateTimeBadge(iss.resolvedAt)}` : 'Belum selesai'}
+                </div>
               </td>
-              <td class="py-2.5 px-3">
+              <td class="py-2.5 px-3 no-print">
                 <button type="button" onclick="openResolveIssueModal('${iss.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px]">
                   🛠️ Tindak Lanjut
                 </button>
@@ -4117,11 +4440,11 @@
       const tbody = document.getElementById('recap-attendance-tbody');
       if (!cardGrid || !tbody) return;
 
-      const logsOnDate = (appState.attendanceLogs || []).filter(a => a.date === targetDate);
+      const logsOnDate = (appState.attendanceLogs || []).filter(a => normalizeISODate(a.date) === targetDate);
       const isWaka = authState.role === 'WAKA_SARANA';
 
       cardGrid.innerHTML = appState.staff.map(st => {
-        const rec = logsOnDate.find(a => a.staffId === st.id);
+        const rec = logsOnDate.find(a => String(a.staffId) === String(st.id));
         let statusHtml = `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-extrabold">⏳ Belum Presensi</span>`;
         let detailText = 'Belum masuk / belum ada keterangan';
         let actionHtml = '';
@@ -4177,7 +4500,7 @@
         `;
       }).join('');
 
-      const allSorted = (appState.attendanceLogs || []).slice().sort((a, b) => (b.date + b.checkIn).localeCompare(a.date + a.checkIn));
+      const allSorted = (appState.attendanceLogs || []).slice().sort((a, b) => (normalizeISODate(b.date) + (b.checkIn || '')).localeCompare(normalizeISODate(a.date) + (a.checkIn || '')));
       if (allSorted.length === 0) {
         tbody.innerHTML = `<tr><td colspan="7" class="py-5 text-center text-slate-400">Belum ada riwayat presensi petugas yang tercatat.</td></tr>`;
       } else {
@@ -4220,7 +4543,7 @@
       const alertText = document.getElementById('map-attendance-alert-text');
       if (!alertBox || !alertText) return;
       const today = getTodayISO();
-      const izinToday = (appState.attendanceLogs || []).filter(a => a.date === today && a.status === 'Izin' && a.approvalStatus === 'APPROVED');
+      const izinToday = (appState.attendanceLogs || []).filter(a => normalizeISODate(a.date) === today && a.status === 'Izin' && a.approvalStatus === 'APPROVED');
       if (izinToday.length === 0) {
         alertBox.classList.add('hidden');
         return;
@@ -4233,7 +4556,7 @@
     function openBadalForAbsentStaff() {
       openBadalModal();
       const today = getTodayISO();
-      const izinToday = (appState.attendanceLogs || []).find(a => a.date === today && a.status === 'Izin' && a.approvalStatus === 'APPROVED');
+      const izinToday = (appState.attendanceLogs || []).find(a => normalizeISODate(a.date) === today && a.status === 'Izin' && a.approvalStatus === 'APPROVED');
       if (izinToday) {
         document.getElementById('badal-absent-staff').value = izinToday.staffId;
         renderBadalZoneChecklist();
@@ -4302,18 +4625,28 @@
       const correctorName = getActiveUserProfileInfo().name;
 
       if (alreadyDone) {
-        if (targetDate === todayIso) zone.completedToday = false;
-        appState.cleaningLogs = (appState.cleaningLogs || []).filter(l => !(l.zoneId === zoneId && l.date === targetDate));
+        if (targetDate === todayIso) {
+          zone.completedToday = false;
+          zone.lastCleaned = '';
+        }
+        locallyDeletedLogIds.add(`${zoneId}_${targetDate}`);
+        (appState.cleaningLogs || []).forEach(l => {
+          if (String(l.zoneId) === String(zoneId) && normalizeISODate(l.date) === targetDate) {
+            locallyDeletedLogIds.add(String(l.id));
+          }
+        });
+        appState.cleaningLogs = (appState.cleaningLogs || []).filter(l => !(String(l.zoneId) === String(zoneId) && normalizeISODate(l.date) === targetDate));
         showToast(`Status kebersihan "${zone.name}" pada ${targetDate} dibatalkan oleh ${correctorName}.`, 'warning');
       } else {
         const timeHM = getCurrentTimeHM();
+        locallyDeletedLogIds.delete(`${zoneId}_${targetDate}`);
         if (targetDate === todayIso) {
           zone.completedToday = true;
           zone.lastCleaned = `${targetDate} ${timeHM}`;
           zone.lastNote = `Dikoreksi oleh ${correctorName}`;
         }
         appState.cleaningLogs.unshift({
-          id: 'cln_corr_' + Date.now(),
+          id: 'cln_corr_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
           date: targetDate,
           time: timeHM,
           dateTime: `${targetDate} ${timeHM}`,
@@ -4354,6 +4687,7 @@
 
       staffZones.forEach((zone, idx) => {
         if (!isZoneCompletedOnDate(zone, targetDate)) {
+          locallyDeletedLogIds.delete(`${zone.id}_${targetDate}`);
           if (targetDate === todayIso) {
             zone.completedToday = true;
             zone.lastCleaned = `${targetDate} ${timeHM}`;
@@ -4426,7 +4760,7 @@
       if (!staff) return;
 
       const wakaName = appState.wakaProfile?.name || 'Waka Sarana';
-      const existingIdx = (appState.attendanceLogs || []).findIndex(a => a.staffId === staffId && a.date === targetDate);
+      const existingIdx = (appState.attendanceLogs || []).findIndex(a => String(a.staffId) === String(staffId) && normalizeISODate(a.date) === targetDate);
 
       let record;
       if (statusVal === 'Hadir') {
@@ -4698,7 +5032,7 @@
     function restockAssetItem(assetId, addQty) {
       const asset = appState.assets.find(a => a.id === assetId);
       if (!asset) return;
-      asset.stock += addQty;
+      asset.stock = Number(asset.stock) + addQty;
       appState.assetLogs.unshift({
         id: 'alog_' + Date.now(),
         time: `${getTodayISO()} ${getCurrentTimeHM()}`,
@@ -4780,14 +5114,26 @@
       }
     }
 
+    function toggleResolveDateInput() {
+      const status = document.getElementById('resolve-status-select')?.value || 'Selesai Ditangani';
+      const wrap = document.getElementById('resolve-date-wrap');
+      if (wrap) wrap.classList.toggle('hidden', status !== 'Selesai Ditangani');
+    }
+
     function openResolveIssueModal(issueId) {
-      const iss = appState.issues.find(i => i.id === issueId);
+      const iss = appState.issues.find(i => String(i.id) === String(issueId));
       if (!iss) return;
       resolvingIssueId = issueId;
       document.getElementById('resolve-issue-subtitle').textContent = `${iss.zoneName} • Dilaporkan oleh ${iss.staffName}`;
-      document.getElementById('resolve-issue-summary').innerHTML = `<strong>${iss.category}:</strong> ${iss.desc}`;
+      document.getElementById('resolve-issue-summary').innerHTML = `
+        <div><strong>${iss.category}:</strong> ${iss.desc}</div>
+        <div class="text-[11px] text-slate-500">📅 Tanggal Pelaporan: <strong>${formatDateTimeBadge(iss.createdAt)}</strong></div>
+      `;
       document.getElementById('resolve-handler-note').value = iss.handlerNote || '';
       document.getElementById('resolve-asset-qty').value = 1;
+      document.getElementById('resolve-status-select').value = iss.resolved ? 'Selesai Ditangani' : 'Selesai Ditangani';
+      document.getElementById('resolve-date-input').value = iss.resolvedAt ? normalizeISODate(iss.resolvedAt) : getTodayISO();
+      toggleResolveDateInput();
 
       const sel = document.getElementById('resolve-asset-select');
       sel.innerHTML = `<option value="">-- Tanpa Penggantian Barang --</option>` +
@@ -4802,9 +5148,10 @@
     }
 
     function confirmResolveIssueWithAsset() {
-      const iss = appState.issues.find(i => i.id === resolvingIssueId);
+      const iss = appState.issues.find(i => String(i.id) === String(resolvingIssueId));
       if (!iss) return;
       const status = document.getElementById('resolve-status-select').value;
+      const resolveDateVal = document.getElementById('resolve-date-input')?.value || getTodayISO();
       const assetId = document.getElementById('resolve-asset-select').value;
       const qty = Math.max(1, parseInt(document.getElementById('resolve-asset-qty').value || '1', 10));
       const note = document.getElementById('resolve-handler-note').value.trim();
@@ -4813,11 +5160,11 @@
       if (assetId) {
         const asset = appState.assets.find(a => a.id === assetId);
         if (asset) {
-          if (qty > asset.stock) {
+          if (qty > Number(asset.stock)) {
             showToast(`Stok ${asset.name} tidak mencukupi (tersedia ${asset.stock} ${asset.unit}).`, 'error');
             return;
           }
-          asset.stock -= qty;
+          asset.stock = Number(asset.stock) - qty;
           usedSummary = ` (Menggunakan ${qty} ${asset.unit} ${asset.name})`;
           appState.assetLogs.unshift({
             id: 'alog_' + Date.now(),
@@ -4839,6 +5186,11 @@
 
       iss.status = status;
       iss.resolved = status === 'Selesai Ditangani';
+      if (iss.resolved) {
+        iss.resolvedAt = `${resolveDateVal} ${getCurrentTimeHM()}`;
+      } else {
+        iss.resolvedAt = '';
+      }
       iss.handlerNote = (note || 'Ditindaklanjuti Sarpras') + usedSummary;
 
       saveState();
@@ -4850,7 +5202,7 @@
     }
 
     // =========================================================================
-    // PENGATURAN PIN & EXPORT / CETAK PDF
+    // PENGATURAN PIN & EXPORT / CETAK PDF (TERMASUK REKAP KENDALA)
     // =========================================================================
     function openPinSettingsModal() {
       document.getElementById('pin-waka-input').value = appState.pins.WAKA_SARANA;
@@ -4898,9 +5250,173 @@
       document.getElementById('pdf-input-tahunan').classList.toggle('hidden', t !== 'TAHUNAN');
     }
 
+    function buildAndRenderPrintReport() {
+      const container = document.getElementById('print-report-container');
+      if (!container) return;
+
+      const staffFilter = document.getElementById('pdf-filter-staff')?.value || 'ALL';
+      const periodType = document.getElementById('pdf-period-type')?.value || 'HARIAN';
+      const singleDate = document.getElementById('pdf-date-single')?.value || getTodayISO();
+      const monthStart = document.getElementById('pdf-month-start')?.value || '01';
+      const monthEnd = document.getElementById('pdf-month-end')?.value || '12';
+      const monthYear = document.getElementById('pdf-month-year')?.value || String(new Date().getFullYear());
+      const yearSingle = document.getElementById('pdf-year-single')?.value || String(new Date().getFullYear());
+
+      const isDateInPeriod = (dateStr) => {
+        const norm = normalizeISODate(dateStr);
+        if (!norm) return false;
+        if (periodType === 'HARIAN') return norm === singleDate;
+        if (periodType === 'BULANAN') {
+          const ym = norm.slice(0, 7);
+          const startYm = `${monthYear}-${monthStart}`;
+          const endYm = `${monthYear}-${monthEnd}`;
+          return ym >= startYm && ym <= endYm;
+        }
+        if (periodType === 'TAHUNAN') return norm.startsWith(yearSingle);
+        return true;
+      };
+
+      const periodLabel = periodType === 'HARIAN'
+        ? `Harian (${formatIndonesianDateWithDay(singleDate)})`
+        : periodType === 'BULANAN'
+          ? `Periode Bulan ${monthStart}/${monthYear} s/d ${monthEnd}/${monthYear}`
+          : `Tahun ${yearSingle}`;
+
+      const staffTitle = staffFilter === 'ALL' ? 'Semua Petugas Kebersihan' : (getStaffById(staffFilter)?.name || '-');
+
+      const filteredLogs = (appState.cleaningLogs || []).filter(l =>
+        isDateInPeriod(l.date) && (staffFilter === 'ALL' || String(l.staffId) === String(staffFilter))
+      );
+
+      const filteredAtt = (appState.attendanceLogs || []).filter(a =>
+        isDateInPeriod(a.date) && (staffFilter === 'ALL' || String(a.staffId) === String(staffFilter))
+      );
+
+      const filteredIssues = (appState.issues || []).filter(iss =>
+        isDateInPeriod(iss.createdAt) && (staffFilter === 'ALL' || String(iss.staffId) === String(staffFilter))
+      );
+
+      const wakaName = appState.wakaProfile?.name || 'Waka Sarana';
+
+      container.innerHTML = `
+        <div class="border-b-2 border-slate-900 pb-3 flex items-center justify-between">
+          <div>
+            <h1 class="text-base font-black uppercase tracking-tight">LAPORAN KINERJA KEBERSIHAN, PRESENSI & KENDALA SARPRAS</h1>
+            <p class="text-xs font-bold text-slate-700">SMAN 3 KOTA SUKABUMI</p>
+          </div>
+          <div class="text-right text-[11px]">
+            <div><strong>Periode:</strong> ${periodLabel}</div>
+            <div><strong>Petugas:</strong> ${staffTitle}</div>
+            <div><strong>Dicetak:</strong> ${formatIndonesianDateWithDay(getTodayISO())}</div>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <h2 class="text-xs font-black uppercase bg-slate-100 px-2.5 py-1.5 border border-slate-300">I. Rekapitulasi Pelaksanaan Kebersihan (${filteredLogs.length} Laporan)</h2>
+          <table class="w-full border-collapse border border-slate-300 text-[11px]">
+            <thead>
+              <tr class="bg-slate-50">
+                <th class="border border-slate-300 px-2 py-1 text-left">Tanggal & Jam</th>
+                <th class="border border-slate-300 px-2 py-1 text-left">Area / Ruang</th>
+                <th class="border border-slate-300 px-2 py-1 text-left">Petugas</th>
+                <th class="border border-slate-300 px-2 py-1 text-left">Jadwal</th>
+                <th class="border border-slate-300 px-2 py-1 text-left">Catatan</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${filteredLogs.length === 0
+                ? `<tr><td colspan="5" class="border border-slate-300 px-2 py-2 text-center text-slate-500">Tidak ada catatan kebersihan pada periode ini.</td></tr>`
+                : filteredLogs.map(l => `
+                  <tr>
+                    <td class="border border-slate-300 px-2 py-1">${l.dateTime}</td>
+                    <td class="border border-slate-300 px-2 py-1 font-bold">${l.zoneName}</td>
+                    <td class="border border-slate-300 px-2 py-1">${l.staffName} ${l.isBadal ? '(Badal)' : ''}</td>
+                    <td class="border border-slate-300 px-2 py-1">${l.frequency}</td>
+                    <td class="border border-slate-300 px-2 py-1">${l.note || '-'}</td>
+                  </tr>
+                `).join('')}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="space-y-1.5">
+          <h2 class="text-xs font-black uppercase bg-slate-100 px-2.5 py-1.5 border border-slate-300">II. Rekapitulasi Presensi Petugas (${filteredAtt.length} Catatan)</h2>
+          <table class="w-full border-collapse border border-slate-300 text-[11px]">
+            <thead>
+              <tr class="bg-slate-50">
+                <th class="border border-slate-300 px-2 py-1 text-left">Tanggal</th>
+                <th class="border border-slate-300 px-2 py-1 text-left">Nama Petugas</th>
+                <th class="border border-slate-300 px-2 py-1 text-left">Status</th>
+                <th class="border border-slate-300 px-2 py-1 text-left">Jam Masuk</th>
+                <th class="border border-slate-300 px-2 py-1 text-left">Jam Pulang</th>
+                <th class="border border-slate-300 px-2 py-1 text-left">Keterangan</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${filteredAtt.length === 0
+                ? `<tr><td colspan="6" class="border border-slate-300 px-2 py-2 text-center text-slate-500">Tidak ada catatan presensi pada periode ini.</td></tr>`
+                : filteredAtt.map(a => `
+                  <tr>
+                    <td class="border border-slate-300 px-2 py-1">${formatIndonesianDateWithDay(a.date)}</td>
+                    <td class="border border-slate-300 px-2 py-1 font-bold">${a.staffName}</td>
+                    <td class="border border-slate-300 px-2 py-1">${a.status === 'Izin' ? `Izin (${a.reason})` : a.lateLabel}</td>
+                    <td class="border border-slate-300 px-2 py-1">${a.checkIn || '-'}</td>
+                    <td class="border border-slate-300 px-2 py-1">${a.checkOut || '-'}</td>
+                    <td class="border border-slate-300 px-2 py-1">${a.note || '-'}</td>
+                  </tr>
+                `).join('')}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="space-y-1.5">
+          <h2 class="text-xs font-black uppercase bg-slate-100 px-2.5 py-1.5 border border-slate-300">III. Rekapitulasi Laporan Kendala & Tanggal Penyelesaian (${filteredIssues.length} Laporan)</h2>
+          <table class="w-full border-collapse border border-slate-300 text-[11px]">
+            <thead>
+              <tr class="bg-slate-50">
+                <th class="border border-slate-300 px-2 py-1 text-left">Tgl Pelaporan</th>
+                <th class="border border-slate-300 px-2 py-1 text-left">Area & Pelapor</th>
+                <th class="border border-slate-300 px-2 py-1 text-left">Kategori & Uraian Kendala</th>
+                <th class="border border-slate-300 px-2 py-1 text-left">Status & Tgl Selesai</th>
+                <th class="border border-slate-300 px-2 py-1 text-left">Tindak Lanjut Sarpras</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${filteredIssues.length === 0
+                ? `<tr><td colspan="5" class="border border-slate-300 px-2 py-2 text-center text-slate-500">Tidak ada laporan kendala fasilitas pada periode ini.</td></tr>`
+                : filteredIssues.map(iss => `
+                  <tr>
+                    <td class="border border-slate-300 px-2 py-1 font-semibold">${formatDateTimeBadge(iss.createdAt)}</td>
+                    <td class="border border-slate-300 px-2 py-1"><strong>${iss.zoneName}</strong><br/>(${iss.staffName})</td>
+                    <td class="border border-slate-300 px-2 py-1"><strong>${iss.category}:</strong> ${iss.desc}</td>
+                    <td class="border border-slate-300 px-2 py-1">
+                      <strong>${iss.status || 'Menunggu'}</strong><br/>
+                      ${iss.resolvedAt ? `Selesai: ${formatDateTimeBadge(iss.resolvedAt)}` : 'Belum selesai'}
+                    </td>
+                    <td class="border border-slate-300 px-2 py-1">${iss.handlerNote || '-'}</td>
+                  </tr>
+                `).join('')}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pt-8 flex justify-end">
+          <div class="text-center w-64 text-[11px]">
+            <div>Sukabumi, ${formatIndonesianDateWithDay(getTodayISO())}</div>
+            <div class="font-bold">Mengetahui, Wakil Kepala Sekolah Bidang Sarpras</div>
+            <div class="h-16"></div>
+            <div class="font-extrabold underline">${wakaName}</div>
+          </div>
+        </div>
+      `;
+    }
+
     function executeFilteredPdfPrint() {
+      buildAndRenderPrintReport();
       closePdfOptionsModal();
-      window.print();
+      setTimeout(() => {
+        window.print();
+      }, 150);
     }
 
     function downloadTextFile(filename, content, mime) {
@@ -4914,19 +5430,21 @@
     }
 
     function exportRecapCSV() {
+      const today = getTodayISO();
       const rows = [['Ruang/Area', 'Petugas PJ', 'Jadwal', 'Status Hari Ini', 'Waktu Selesai', 'Catatan']];
       appState.zones.forEach(z => {
         const eff = getEffectiveAssignee(z);
+        const done = isZoneCompletedOnDate(z, today);
         rows.push([
           `"${z.name}"`,
           `"${eff.staff ? eff.staff.name : 'Belum Diplot'}"`,
           z.frequency,
-          z.completedToday ? 'Sudah Bersih' : 'Belum Selesai',
+          done ? 'Sudah Bersih' : 'Belum Selesai',
           `"${z.lastCleaned || '-'}"`,
           `"${(z.lastNote || '').replace(/"/g, '""')}"`
         ]);
       });
-      downloadTextFile(`Rekap_Kebersihan_SMAN3_${getTodayISO()}.csv`, rows.map(r => r.join(',')).join('\n'), 'text/csv;charset=utf-8;');
+      downloadTextFile(`Rekap_Kebersihan_SMAN3_${today}.csv`, rows.map(r => r.join(',')).join('\n'), 'text/csv;charset=utf-8;');
     }
 
     function exportAssetsCSV() {
