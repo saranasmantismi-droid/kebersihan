@@ -1680,7 +1680,7 @@
     const STORAGE_KEY = 'sim_kebersihan_sman3_v7';
     const CLOUD_CONFIG_KEY = 'sim_sarpras_cloud_cfg_v1';
     const AUTH_SESSION_KEY = 'sim_sarpras_auth_session_v1';
-    const DEFAULT_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwU1nHCDomLIln0X-a7OnTYmvHh9YQJEQr27hJmMUnh8nDcdeD-oWzYoh3oiuB1gsAxQQ/exec';
+    const DEFAULT_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwMXWRd1sV9k1f75ZOhE1hw99fYmPeme_D9-yUT7qJQJfdt6lJ-4KDPuYzJpm2zs9uKCg/exec';
     const CELL_W = 20;
     const CELL_H = 20;
     const SCHOOL_COORDS = {
@@ -1690,8 +1690,8 @@
     };
 
     const OFFICIAL_LEADERSHIP_2026 = {
-      wakaName: 'Nandang Mulyana, M.Pd.',
-      wakaNip: '19670625199003 1002',
+      wakaName: 'Gun Gun Gumilar, S.Si',
+      wakaNip: '1971',
       pjName: 'Aris Munandar, S.Pd',
       pjNip: '19760331204101001',
       kepsekName: 'Dr. Dudung Koswara, M.Pd',
@@ -2415,11 +2415,13 @@
           if (Array.isArray(d.issues)) appState.issues = d.issues;
           if (Array.isArray(d.loans)) appState.loans = d.loans;
           if (Array.isArray(d.assets) && d.assets.length > 0) appState.assets = d.assets;
+          if (Array.isArray(d.fixedAssets) && d.fixedAssets.length > 0) appState.fixedAssets = d.fixedAssets;
           if (Array.isArray(d.assetLogs)) appState.assetLogs = d.assetLogs;
           if (Array.isArray(d.supplyRequests)) appState.supplyRequests = d.supplyRequests;
           if (d.workSchedule) appState.workSchedule = d.workSchedule;
           if (d.badalAssignments) appState.badalAssignments = d.badalAssignments;
           if (Array.isArray(d.announcements)) appState.announcements = d.announcements;
+          if (typeof d.showKpiOnPetugasMobile === 'boolean') appState.showKpiOnPetugasMobile = d.showKpiOnPetugasMobile;
           if (d.pins) appState.pins = { ...appState.pins, ...d.pins };
           localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
           populateCoordinatorFilterSelect();
