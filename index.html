@@ -3095,7 +3095,8 @@
           img.onerror = () => reject(new Error('Format gambar tidak valid'));
           img.onload = () => {
             try {
-              const MAX_DIM = 1024;
+              // Mode Rekomendasi Optimal: Dimensi maksimal 640px + WebP Adaptif (Target <= 20 KB)
+              const MAX_DIM = 640;
               let w = img.width;
               let h = img.height;
               if (w > MAX_DIM || h > MAX_DIM) {
@@ -3114,45 +3115,45 @@
               const ctx = canvas.getContext('2d');
               ctx.drawImage(img, 0, 0, w, h);
 
-              // Stempel Badge Tipe Bukti di Pojok Kiri Atas
+              // Stempel Badge Tipe Bukti di Pojok Kiri Atas (Font proporsional agar tetap terbaca tajam di 640px)
               const badgeLabel = meta.badgeText || 'BUKTI LAPANGAN';
               const badgeColor = meta.badgeColor || '#059669';
-              const pad = Math.max(12, Math.round(w * 0.018));
-              const fontSizeTitle = Math.max(13, Math.round(w * 0.022));
-              const fontSizeSub = Math.max(11, Math.round(w * 0.017));
+              const pad = Math.max(10, Math.round(w * 0.022));
+              const fontSizeTitle = Math.max(13, Math.round(w * 0.028));
+              const fontSizeSub = Math.max(11, Math.round(w * 0.021));
 
               ctx.font = `800 ${fontSizeSub}px Inter, sans-serif`;
-              const badgeW = ctx.measureText(badgeLabel).width + pad * 1.6;
-              const badgeH = fontSizeSub + pad * 0.9;
+              const badgeW = ctx.measureText(badgeLabel).width + pad * 1.5;
+              const badgeH = fontSizeSub + pad * 0.85;
               ctx.fillStyle = badgeColor;
               ctx.beginPath();
-              ctx.roundRect(pad, pad, badgeW, badgeH, 8);
+              ctx.roundRect(pad, pad, badgeW, badgeH, 6);
               ctx.fill();
               ctx.fillStyle = '#ffffff';
-              ctx.fillText(badgeLabel, pad + pad * 0.8, pad + fontSizeSub + pad * 0.15);
+              ctx.fillText(badgeLabel, pad + pad * 0.75, pad + fontSizeSub + pad * 0.12);
 
               // Panel Watermark Digital Permanen di Bagian Bawah Foto
-              const stripH = Math.round(fontSizeTitle * 1.35 + fontSizeSub * 2.9 + pad * 1.6);
-              const grad = ctx.createLinearGradient(0, h - stripH - 20, 0, h);
+              const stripH = Math.round(fontSizeTitle * 1.35 + fontSizeSub * 2.9 + pad * 1.5);
+              const grad = ctx.createLinearGradient(0, h - stripH - 16, 0, h);
               grad.addColorStop(0, 'rgba(15, 23, 42, 0.0)');
-              grad.addColorStop(0.22, 'rgba(15, 23, 42, 0.84)');
-              grad.addColorStop(1, 'rgba(15, 23, 42, 0.95)');
+              grad.addColorStop(0.2, 'rgba(15, 23, 42, 0.88)');
+              grad.addColorStop(1, 'rgba(15, 23, 42, 0.96)');
               ctx.fillStyle = grad;
-              ctx.fillRect(0, h - stripH - 20, w, stripH + 20);
+              ctx.fillRect(0, h - stripH - 16, w, stripH + 16);
 
               // Garis aksen kiri
               ctx.fillStyle = badgeColor;
-              ctx.fillRect(pad, h - stripH + pad * 0.4, 5, stripH - pad * 0.9);
+              ctx.fillRect(pad, h - stripH + pad * 0.35, 4, stripH - pad * 0.8);
 
-              const textX = pad + 14;
-              let cursorY = h - stripH + pad * 0.4 + fontSizeTitle;
+              const textX = pad + 12;
+              let cursorY = h - stripH + pad * 0.35 + fontSizeTitle;
 
               ctx.fillStyle = '#ffffff';
               ctx.font = `800 ${fontSizeTitle}px Inter, sans-serif`;
               ctx.fillText(`📍 ${meta.zoneName || 'Area SMAN 3 Sukabumi'}`, textX, cursorY);
 
               cursorY += Math.round(fontSizeSub * 1.45);
-              ctx.fillStyle = '#e2e8f0';
+              ctx.fillStyle = '#f1f5f9';
               ctx.font = `600 ${fontSizeSub}px Inter, sans-serif`;
               ctx.fillText(`👤 ${meta.staffName || '-'}  •  🕒 ${meta.dateTimeWIB || '-'} WIB`, textX, cursorY);
 
@@ -3161,8 +3162,21 @@
               ctx.font = `700 ${Math.max(10, fontSizeSub - 1)}px monospace`;
               ctx.fillText(`🛰️ GPS: ${meta.gpsText || 'SMAN 3 Kota Sukabumi'}`, textX, cursorY);
 
-              // Kompresi JPEG kualitas 0.74 (~120-220 KB)
-              const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.74);
+              // Kompresi Adaptif WebP (Target optimal <= 20 KB, tetap jernih & tahan 12 tahun di Drive)
+              const TARGET_MAX_BYTES = 20 * 1024;
+              const supportsWebp = canvas.toDataURL('image/webp', 0.5).startsWith('data:image/webp');
+              const outputMime = supportsWebp ? 'image/webp' : 'image/jpeg';
+
+              let quality = supportsWebp ? 0.58 : 0.48;
+              let compressedDataUrl = canvas.toDataURL(outputMime, quality);
+              let byteSize = Math.round((compressedDataUrl.length * 3) / 4);
+
+              while (byteSize > TARGET_MAX_BYTES && quality > 0.28) {
+                quality = +(quality - 0.06).toFixed(2);
+                compressedDataUrl = canvas.toDataURL(outputMime, quality);
+                byteSize = Math.round((compressedDataUrl.length * 3) / 4);
+              }
+
               resolve(compressedDataUrl);
             } catch (err) {
               reject(err);
