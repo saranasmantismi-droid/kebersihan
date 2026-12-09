@@ -47,11 +47,16 @@
       }
       body {
         background: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
-      #print-report-container {
+      #print-report-container:not(.hidden) {
         display: block !important;
       }
-      #main-app-header, #waka-urgent-banner, #view-map, #view-mobile, #view-gallery, #view-recap, #view-loans, #view-assets {
+      #print-map-container:not(.hidden) {
+        display: block !important;
+      }
+      #main-app-header, #waka-urgent-banner, #global-announcement-banner, #view-map, #view-mobile, #view-gallery, #view-recap, #view-loans, #view-assets {
         display: none !important;
       }
     }
@@ -168,6 +173,10 @@
       </nav>
 
       <div class="flex items-center gap-2 relative">
+        <button type="button" id="btn-waka-announcement" onclick="openAnnouncementModal()" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 flex items-center gap-1" title="Buat Pengumuman untuk Semua Pengguna">
+          <span>📢 Pengumuman</span>
+        </button>
+
         <div id="waka-notif-wrapper" class="relative hidden">
           <button type="button" onclick="toggleWakaNotifDropdown()" class="relative px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 flex items-center gap-1" title="Notifikasi Izin & Kendala">
             <span>🔔</span>
@@ -191,6 +200,9 @@
       </div>
     </div>
   </header>
+
+  <!-- BANNER PENGUMUMAN RESMI WAKASEK (DESKTOP) -->
+  <div id="global-announcement-banner" class="hidden max-w-[1600px] w-full mx-auto px-4 pt-3 no-print"></div>
 
   <!-- BANNER NOTIFIKASI TINDAKAN SEGERA WAKA / STAFF -->
   <div id="waka-urgent-banner" class="hidden max-w-[1600px] w-full mx-auto px-4 pt-3 no-print">
@@ -230,6 +242,8 @@
         </div>
 
         <div id="coordinator-map-actions" class="flex flex-wrap items-center gap-1.5">
+          <button type="button" onclick="applyOfficial2026Plotting()" class="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold shadow-2xs" title="Terapkan Pembagian Tugas Resmi 2026 (9 Petugas)">📥 Plotting Resmi 2026 (9 Petugas)</button>
+          <button type="button" onclick="printDenahMap()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-extrabold shadow-2xs">🖨️ Print Denah</button>
           <button type="button" id="btn-toggle-edit-map" onclick="toggleMapEditMode()" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-extrabold transition">✏️ Edit Denah: OFF</button>
           <button type="button" id="btn-add-zone" onclick="openAddZoneModal()" class="hidden px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold">+ Ruang</button>
           <button type="button" onclick="toggleBatchSelectMode()" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-extrabold">☑️ Pilih Massal</button>
@@ -274,7 +288,6 @@
   <!-- TAB 2: APLIKASI HP PETUGAS (DESAIN JSA JABAR - JABAR SUPER APPS)      -->
   <!-- ===================================================================== -->
   <main id="view-mobile" class="hidden flex-1 w-full bg-[#eef5fb] pb-28">
-    <!-- Top App Bar Putih Minimalis ala JSA Jabar -->
     <div class="bg-white px-4 py-3 flex items-center justify-between border-b border-slate-100 sticky top-0 z-20">
       <div class="flex items-center gap-3 min-w-0">
         <div id="mobile-staff-avatar" onclick="openProfileModal()" class="w-11 h-11 rounded-2xl bg-sky-100 border border-slate-200 overflow-hidden flex items-center justify-center font-extrabold text-sm shrink-0 cursor-pointer shadow-2xs"></div>
@@ -284,7 +297,7 @@
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
-        <span id="mob-cloud-badge" class="px-2 py-0.5 rounded-full bg-slate-100 text-[10px] font-bold text-slate-500">v3.3 • Live</span>
+        <span id="mob-cloud-badge" class="px-2 py-0.5 rounded-full bg-slate-100 text-[10px] font-bold text-slate-500">v3.5 • Live</span>
         <button type="button" onclick="setMobileBottomTab('riwayat')" class="relative w-9 h-9 rounded-full bg-slate-50 hover:bg-slate-100 flex items-center justify-center text-slate-700" title="Notifikasi & Progres Kendala">
           <span class="text-base">🔔</span>
           <span id="mob-notif-dot" class="hidden absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-white"></span>
@@ -293,18 +306,17 @@
     </div>
 
     <div class="max-w-md mx-auto p-3.5 space-y-4">
-      <!-- ================================================================= -->
-      <!-- HALAMAN 1 (BOTTOM TAB: BERANDA) - KARTU PRESENSI JSA JABAR        -->
-      <!-- ================================================================= -->
+      <!-- PENGUMUMAN RESMI WAKASEK & JADWAL SENIN DI BERANDA HP PETUGAS -->
+      <div id="mob-announcement-box" class="hidden space-y-2"></div>
+
+      <!-- HALAMAN 1: BERANDA -->
       <div id="mob-page-beranda" class="space-y-4">
         <section class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden text-center">
           <div class="p-4 sm:p-5 space-y-3">
-            <!-- Tanggal & Jam Live Biru -->
             <div id="mob-live-datetime" class="text-xs font-extrabold text-sky-600 tracking-wide uppercase">
               SELASA, 8 DESEMBER 2026 | 00:00:00 WIB
             </div>
 
-            <!-- Lokasi Presensi -->
             <div class="space-y-0.5">
               <div class="text-[10px] font-bold text-slate-400 tracking-wider uppercase flex items-center justify-center gap-1">
                 <span>➢</span><span>LOKASI PRESENSI</span>
@@ -312,7 +324,6 @@
               <div class="text-sm font-black text-slate-900 tracking-tight">SMAN 3 SUKABUMI</div>
             </div>
 
-            <!-- Baris Jarak & Skema ala JSA Jabar -->
             <div class="flex items-center justify-center gap-3 text-[11px] flex-wrap pt-0.5">
               <button type="button" onclick="refreshPetugasGpsLocation(true)" class="inline-flex items-center gap-1.5 text-slate-500 font-bold hover:text-sky-700">
                 <span class="text-sky-500 font-black">📈</span>
@@ -328,14 +339,12 @@
               </div>
             </div>
 
-            <!-- Tombol Lingkaran Presensi Besar + Stempel Merah DONE -->
             <div class="relative py-3 flex items-center justify-center">
               <button type="button" id="mob-circle-presensi-btn" onclick="handleMobileCirclePresensiClick()" class="relative w-36 h-36 rounded-full bg-slate-100 hover:bg-sky-50 border-8 border-slate-200/80 shadow-inner flex flex-col items-center justify-center active:scale-95 transition group">
                 <div id="mob-circle-inner-icon" class="w-24 h-24 rounded-full bg-gradient-to-b from-sky-500 to-blue-600 text-white flex flex-col items-center justify-center shadow-md group-hover:from-sky-600 group-hover:to-blue-700 transition">
                   <span class="text-3xl">🔔</span>
                   <span class="text-[10px] font-black tracking-wider mt-0.5">PRESENSI</span>
                 </div>
-                <!-- Stempel DONE ala JSA Jabar -->
                 <div id="mob-done-stamp" class="hidden absolute inset-0 flex items-center justify-center pointer-events-none">
                   <div class="done-stamp-badge px-4 py-1.5 rounded-md text-xl font-black tracking-widest uppercase">
                     DONE
@@ -344,7 +353,6 @@
               </button>
             </div>
 
-            <!-- Status Presensi -->
             <div id="mob-att-status-text" class="text-xs font-extrabold text-slate-500 tracking-wide uppercase">
               BELUM PRESENSI MASUK
             </div>
@@ -354,7 +362,6 @@
             <div id="mob-att-subnote" class="hidden text-[11px] text-amber-800 bg-amber-50 p-2 rounded-xl"></div>
           </div>
 
-          <!-- Split Jam Masuk Kantor (06:30:00) & Pulang Kantor (15:00:00) ala JSA Jabar -->
           <div class="grid grid-cols-2 border-t border-slate-100 divide-x divide-slate-100 bg-white">
             <div class="p-3.5 flex flex-col items-center space-y-1">
               <div class="text-sm font-black text-slate-900 font-mono">06:30:00</div>
@@ -372,13 +379,11 @@
             </div>
           </div>
 
-          <!-- Link Bawah Kartu: Lihat Riwayat Presensi -->
           <button type="button" onclick="setMobileBottomTab('riwayat')" class="w-full py-3 border-t border-slate-100 text-xs font-extrabold text-sky-600 hover:bg-sky-50/50 transition">
             Lihat riwayat presensi & progres kendala
           </button>
         </section>
 
-        <!-- Grid Ikon Layanan Cepat ala JSA Jabar -->
         <section class="grid grid-cols-4 gap-2.5 text-center pt-1">
           <button type="button" onclick="setMobileBottomTab('tugas')" class="flex flex-col items-center gap-1.5 group">
             <div class="w-14 h-14 rounded-2xl bg-white shadow-xs border border-slate-100 flex items-center justify-center text-2xl group-active:scale-95 transition">🧹</div>
@@ -405,7 +410,6 @@
           ✕ Batalkan Pengajuan Izin yang Menunggu ACC
         </button>
 
-        <!-- Ringkasan Progres Kerja Periode -->
         <section class="bg-white rounded-3xl border border-slate-100 p-4 shadow-xs space-y-2.5">
           <div class="flex items-center justify-between">
             <h3 class="text-xs font-extrabold text-slate-900">📊 Capaian Kinerja Kebersihan Saya</h3>
@@ -415,9 +419,7 @@
         </section>
       </div>
 
-      <!-- ================================================================= -->
-      <!-- HALAMAN 2 (BOTTOM TAB: TUGAS) - DAFTAR AREA & LAPORAN KEBERSIHAN  -->
-      <!-- ================================================================= -->
+      <!-- HALAMAN 2: TUGAS -->
       <div id="mob-page-tugas" class="hidden space-y-3">
         <section id="mob-sec-tasks" class="bg-white rounded-3xl border border-slate-100 p-4 shadow-xs space-y-3">
           <div class="flex items-center justify-between gap-2">
@@ -427,6 +429,8 @@
             </div>
             <span id="mob-progress-label" class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 text-[10px] font-extrabold">0/0 Selesai</span>
           </div>
+
+          <div id="mob-special-role-note" class="hidden p-2.5 rounded-2xl bg-sky-50 border border-sky-200 text-[11px] text-sky-950 font-semibold"></div>
 
           <div class="flex items-center justify-between gap-2 bg-slate-50 p-2 rounded-2xl border border-slate-200 text-xs">
             <label class="font-bold text-slate-700">Tanggal Kerja:</label>
@@ -451,9 +455,7 @@
         </section>
       </div>
 
-      <!-- ================================================================= -->
-      <!-- HALAMAN 3 (TOMBOL TENGAH: DENAH) - PETA PLOTTING PETUGAS          -->
-      <!-- ================================================================= -->
+      <!-- HALAMAN 3: DENAH -->
       <div id="mob-page-denah" class="hidden space-y-3">
         <section id="mob-sec-denah" class="bg-white rounded-3xl border border-slate-100 p-4 shadow-xs space-y-3">
           <div class="flex items-center justify-between">
@@ -478,11 +480,8 @@
         </section>
       </div>
 
-      <!-- ================================================================= -->
-      <!-- HALAMAN 4 (BOTTOM TAB: RIWAYAT) - TRACKING KENDALA & PRESENSI     -->
-      <!-- ================================================================= -->
+      <!-- HALAMAN 4: RIWAYAT & TRACKING KENDALA -->
       <div id="mob-page-riwayat" class="hidden space-y-3">
-        <!-- Kartu Pusat Tracking Laporan Kendala -->
         <section class="bg-white rounded-3xl border border-slate-100 p-4 shadow-xs space-y-3 text-xs">
           <div class="flex items-center justify-between gap-2">
             <div>
@@ -496,16 +495,13 @@
           <div id="mobile-issue-status-list" class="space-y-2.5"></div>
         </section>
 
-        <!-- Riwayat Presensi Saya -->
         <section id="mob-sec-history" class="bg-white rounded-3xl border border-slate-100 p-4 shadow-xs space-y-3 text-xs">
           <h3 class="text-sm font-extrabold text-slate-900">📜 Riwayat Presensi Saya</h3>
           <div id="mobile-personal-att-history" class="space-y-2"></div>
         </section>
       </div>
 
-      <!-- ================================================================= -->
-      <!-- HALAMAN 5 (BOTTOM TAB: AKUN) - PROFIL, GPS & KELUAR               -->
-      <!-- ================================================================= -->
+      <!-- HALAMAN 5: AKUN (TERMASUK UBAH PASSWORD SENDIRI) -->
       <div id="mob-page-akun" class="hidden space-y-3">
         <section class="bg-white rounded-3xl border border-slate-100 p-5 shadow-xs space-y-4 text-xs">
           <div class="flex items-center gap-3">
@@ -518,6 +514,9 @@
           <div class="space-y-2 pt-2 border-t border-slate-100">
             <button type="button" onclick="openProfileModal()" class="w-full py-3 px-4 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-left font-extrabold text-slate-800 flex items-center justify-between">
               <span>📷 Ubah Foto Profil</span><span>›</span>
+            </button>
+            <button type="button" onclick="openSelfChangePasswordModal()" class="w-full py-3 px-4 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-left font-extrabold text-amber-950 flex items-center justify-between">
+              <span>🔑 Ubah Password Login Saya</span><span>›</span>
             </button>
             <button type="button" onclick="refreshPetugasGpsLocation(true)" class="w-full py-3 px-4 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-left font-extrabold text-slate-800 flex items-center justify-between">
               <span>📍 Kalibrasi Ulang Titik GPS</span><span>›</span>
@@ -533,7 +532,7 @@
       </div>
     </div>
 
-    <!-- Floating Bottom Navigation Bar ala JSA Jabar -->
+    <!-- Floating Bottom Navigation Bar -->
     <nav class="fixed bottom-3 left-1/2 -translate-x-1/2 z-30 w-[94%] max-w-md bg-white/95 backdrop-blur-md rounded-full shadow-xl border border-slate-200/80 px-3 py-1.5 flex items-center justify-around">
       <button type="button" onclick="setMobileBottomTab('beranda')" id="mob-nav-beranda" class="flex flex-col items-center justify-center py-1 px-2 text-sky-600 font-extrabold text-[10px]">
         <span class="text-lg leading-none">🏠</span>
@@ -543,7 +542,6 @@
         <span class="text-lg leading-none">💼</span>
         <span class="mt-0.5">Tugas</span>
       </button>
-      <!-- Tombol Lingkaran Biru Tengah ala JSA Jabar (Denah Area) -->
       <button type="button" onclick="setMobileBottomTab('denah')" id="mob-nav-denah" class="-mt-7 w-14 h-14 rounded-full bg-gradient-to-b from-sky-500 to-blue-600 text-white shadow-lg border-4 border-white flex flex-col items-center justify-center active:scale-95 transition" title="Denah Area Saya">
         <span class="text-xl leading-none">🗺️</span>
         <span class="text-[8px] font-black tracking-tight mt-0.5">DENAH</span>
@@ -614,7 +612,6 @@
 
     <div id="recap-kpi-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
 
-    <!-- Panel Koreksi Tugas Terlewat (Waka Sarana & Staff Sarpras) -->
     <div id="recap-task-correction-box" class="hidden bg-white rounded-2xl border border-amber-200 p-4 shadow-2xs space-y-3 no-print">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -632,7 +629,6 @@
       <div id="corr-zones-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2"></div>
     </div>
 
-    <!-- Tabel Progres Petugas -->
     <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-3">
       <h3 class="text-sm font-extrabold text-slate-900">🧹 Capaian Kebersihan Per Petugas Hari Ini</h3>
       <div class="overflow-x-auto">
@@ -656,7 +652,6 @@
       <div id="recap-unassigned-box" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-2"></div>
     </div>
 
-    <!-- Presensi & ACC Izin -->
     <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -691,7 +686,6 @@
       </div>
     </div>
 
-    <!-- Daftar Laporan Kendala -->
     <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -721,6 +715,11 @@
   <!-- CONTAINER KHUSUS CETAK LAPORAN PDF WAKA SARPRAS                       -->
   <!-- ===================================================================== -->
   <section id="print-report-container" class="hidden p-6 bg-white text-slate-900 text-xs space-y-4"></section>
+
+  <!-- ===================================================================== -->
+  <!-- CONTAINER KHUSUS CETAK DENAH PLOTTING PETUGAS (PRINT DENAH)           -->
+  <!-- ===================================================================== -->
+  <section id="print-map-container" class="hidden p-4 bg-white text-slate-900 text-xs space-y-3"></section>
 
   <!-- ===================================================================== -->
   <!-- TAB 5: PEMINJAMAN SARPRAS                                             -->
@@ -890,6 +889,56 @@
   </main>
 
   <!-- ===================================================================== -->
+  <!-- MODAL 17: KELOLA PENGUMUMAN WAKASEK (TAMPIL DI SEMUA USER)            -->
+  <!-- ===================================================================== -->
+  <div id="announcement-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200">
+      <div class="px-5 py-4 bg-indigo-800 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold">📢 Pengumuman Resmi Wakasek Sarana</h3>
+          <p class="text-xs text-indigo-100">Pengumuman aktif akan tampil otomatis di beranda HP petugas & layar seluruh user</p>
+        </div>
+        <button onclick="closeAnnouncementModal()" class="w-8 h-8 rounded-lg bg-indigo-900 text-white flex items-center justify-center font-bold">✕</button>
+      </div>
+      <div class="p-5 space-y-3.5 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Judul Pengumuman:</label>
+          <input type="text" id="ann-title-input" placeholder="Contoh: Apel Kebersihan & Penataan Taman" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Tingkat Prioritas:</label>
+            <select id="ann-priority-select" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold">
+              <option value="INFO">ℹ️ Informasi Umum</option>
+              <option value="PENTING">⚠️ Penting / Instruksi Kerja</option>
+              <option value="URGENT">🚨 Segera / Darurat</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Target Tampil:</label>
+            <select id="ann-target-select" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold">
+              <option value="ALL">👥 Semua Pengguna & Petugas</option>
+              <option value="PETUGAS">🧹 Khusus Petugas Kebersihan</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Isi Pengumuman:</label>
+          <textarea id="ann-body-input" rows="3" placeholder="Tulis instruksi atau pengumuman untuk seluruh karyawan..." class="w-full px-3 py-2 rounded-xl border border-slate-300"></textarea>
+        </div>
+        <button type="button" onclick="publishNewAnnouncement()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold shadow-sm">
+          📢 Terbitkan Pengumuman ke Semua User
+        </button>
+
+        <div class="pt-3 border-t border-slate-200 space-y-2">
+          <div class="font-extrabold text-slate-800">Daftar Pengumuman Aktif:</div>
+          <div id="ann-active-list" class="space-y-2 max-h-44 overflow-y-auto"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
   <!-- MODAL 1: PENGATURAN KONEKSI GOOGLE SHEETS + DRIVE                     -->
   <!-- ===================================================================== -->
   <div id="cloud-settings-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
@@ -1026,7 +1075,6 @@
         <button onclick="closeStaffManagerModal()" class="w-8 h-8 rounded-lg bg-slate-800 text-white flex items-center justify-center font-bold">✕</button>
       </div>
       <div class="p-5 space-y-4 text-xs max-h-[80vh] overflow-y-auto">
-        <!-- Tambah Pimpinan / TU / Kepegawaian (Khusus Waka Sarana) -->
         <div id="custom-user-manager-section" class="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-2.5">
           <div class="font-extrabold text-indigo-950">🏛️ Tambah Pengguna Pimpinan / Kepegawaian / Staff Umum</div>
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
@@ -1038,7 +1086,6 @@
           <div id="custom-user-manager-list" class="space-y-1.5"></div>
         </div>
 
-        <!-- Koordinator Staff Sarpras -->
         <div class="p-3.5 rounded-2xl bg-sky-50/70 border border-sky-200 space-y-2.5">
           <div class="font-extrabold text-sky-950">📋 Daftar Koordinator Staff Sarpras</div>
           <div id="sarpras-add-form" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -1049,9 +1096,8 @@
           <div id="sarpras-manager-list" class="space-y-1.5"></div>
         </div>
 
-        <!-- Petugas Kebersihan -->
         <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
-          <div class="font-extrabold text-slate-900">🧹 Daftar Petugas Kebersihan</div>
+          <div class="font-extrabold text-slate-900">🧹 Daftar Petugas Kebersihan (Edit Nama, Warna Denah & Password)</div>
           <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
             <input type="text" id="new-staff-name" placeholder="Nama Petugas..." class="sm:col-span-2 px-2.5 py-2 rounded-xl border border-slate-300 bg-white font-bold" />
             <select id="new-staff-coord" class="px-2.5 py-2 rounded-xl border border-slate-300 bg-white font-bold"></select>
@@ -1061,8 +1107,78 @@
             </div>
             <button type="button" onclick="addNewStaff()" class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold">+ Tambah</button>
           </div>
-          <div id="staff-manager-list" class="space-y-1.5"></div>
+          <div id="staff-manager-list" class="space-y-2"></div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 15: EDIT PROFIL, WARNA & RESET PASSWORD PETUGAS (WAKA / STAFF)  -->
+  <!-- ===================================================================== -->
+  <div id="edit-staff-modal" class="fixed inset-0 z-[55] hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
+      <div class="px-5 py-4 bg-emerald-800 text-white flex items-center justify-between">
+        <h3 class="text-base font-extrabold">✏️ Edit Data, Warna Denah & Password Petugas</h3>
+        <button onclick="closeEditStaffModal()" class="w-8 h-8 rounded-lg bg-emerald-900 text-white flex items-center justify-center font-bold">✕</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Nama Petugas Kebersihan:</label>
+          <input type="text" id="edit-staff-name" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Warna Kotak di Denah:</label>
+            <div class="flex items-center gap-2">
+              <input type="color" id="edit-staff-color" class="w-12 h-9 rounded-xl border border-slate-300 cursor-pointer" />
+              <div class="flex gap-1 flex-wrap">
+                <button type="button" onclick="document.getElementById('edit-staff-color').value='#10b981'" class="w-5 h-5 rounded-full bg-[#10b981] border border-slate-300"></button>
+                <button type="button" onclick="document.getElementById('edit-staff-color').value='#3b82f6'" class="w-5 h-5 rounded-full bg-[#3b82f6] border border-slate-300"></button>
+                <button type="button" onclick="document.getElementById('edit-staff-color').value='#f59e0b'" class="w-5 h-5 rounded-full bg-[#f59e0b] border border-slate-300"></button>
+                <button type="button" onclick="document.getElementById('edit-staff-color').value='#8b5cf6'" class="w-5 h-5 rounded-full bg-[#8b5cf6] border border-slate-300"></button>
+                <button type="button" onclick="document.getElementById('edit-staff-color').value='#ec4899'" class="w-5 h-5 rounded-full bg-[#ec4899] border border-slate-300"></button>
+                <button type="button" onclick="document.getElementById('edit-staff-color').value='#14b8a6'" class="w-5 h-5 rounded-full bg-[#14b8a6] border border-slate-300"></button>
+              </div>
+            </div>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Password Login Petugas:</label>
+            <input type="text" id="edit-staff-pass" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono font-bold" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Koordinator Staff Sarpras:</label>
+          <select id="edit-staff-coord" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold"></select>
+        </div>
+        <button type="button" onclick="saveEditedStaffMember()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold shadow-sm">
+          💾 Simpan Perubahan Petugas
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 16: UBAH PASSWORD SENDIRI OLEH PETUGAS DI HP                    -->
+  <!-- ===================================================================== -->
+  <div id="self-password-modal" class="fixed inset-0 z-[55] hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden border border-slate-200">
+      <div class="px-5 py-4 bg-amber-600 text-white flex items-center justify-between">
+        <h3 class="text-base font-extrabold">🔑 Ubah Password Login Saya</h3>
+        <button onclick="closeSelfChangePasswordModal()" class="w-8 h-8 rounded-lg bg-amber-700 text-white flex items-center justify-center font-bold">✕</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Password Lama:</label>
+          <input type="password" id="self-old-pass" placeholder="Masukkan password saat ini..." class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Password Baru:</label>
+          <input type="text" id="self-new-pass" placeholder="Minimal 4 karakter..." class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+        </div>
+        <button type="button" onclick="submitSelfPasswordChange()" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold shadow-sm">
+          💾 Simpan Password Baru
+        </button>
       </div>
     </div>
   </div>
@@ -1570,6 +1686,15 @@
       maxRadiusMeters: 500
     };
 
+    const OFFICIAL_LEADERSHIP_2026 = {
+      wakaName: 'Nandang Mulyana, M.Pd.',
+      wakaNip: '19670625199003 1002',
+      pjName: 'Aris Munandar, S.Pd',
+      pjNip: '19760331204101001',
+      kepsekName: 'Dr. Dudung Koswara, M.Pd',
+      kepsekNip: '197012112003121003'
+    };
+
     let cloudConfig = {
       webAppUrl: DEFAULT_WEBAPP_URL,
       autoSync: true,
@@ -1583,6 +1708,7 @@
     let lastLocalMutationAt = 0;
     let lastKnownPendingNotifCount = -1;
     let locallyDeletedLogIds = new Set();
+    let editingStaffMemberId = null;
 
     let gpsState = {
       lat: null,
@@ -1595,17 +1721,22 @@
     };
 
     const DEFAULT_SARPRAS = [
+      { id: 'sp_aris', name: 'Aris Munandar, S.Pd (PJ Karyawan)', password: '2345' },
       { id: 'sp_hendra', name: 'Bapak Hendra (Staff Sarpras)', password: '2345' },
       { id: 'sp_rina', name: 'Ibu Rina (Staff Sarpras)', password: '2345' }
     ];
 
+    // Daftar Resmi 9 Petugas Kebersihan & Karyawan SMAN 3 Sukabumi (Berlaku April 2026)
     const DEFAULT_STAFF = [
-      { id: 'st_dadi', name: 'Bapak Dadi', color: '#10b981', password: 'dadi123', coordinatorId: 'sp_hendra' },
-      { id: 'st_jejen', name: 'Bapak Jejen', color: '#3b82f6', password: 'jejen123', coordinatorId: 'sp_hendra' },
-      { id: 'st_asep', name: 'Bapak Asep', color: '#f59e0b', password: 'asep123', coordinatorId: 'sp_hendra' },
-      { id: 'st_nanang', name: 'Bapak Nanang', color: '#8b5cf6', password: 'nanang123', coordinatorId: 'sp_rina' },
-      { id: 'st_rizki', name: 'Bapak Rizki', color: '#ec4899', password: 'rizki123', coordinatorId: 'sp_rina' },
-      { id: 'st_rizal', name: 'Bapak Rizal', color: '#14b8a6', password: 'rizal123', coordinatorId: 'sp_rina' }
+      { id: 'st_yayah', name: 'Ibu Yayah', color: '#f43f5e', password: 'yayah123', coordinatorId: 'sp_aris', roleNote: 'R. Wakasek (Kurikulum & Sarana), R. Kepsek, R. Pertemuan, Dapur, WC Kasek/Kurikulum & Satpam' },
+      { id: 'st_yani', name: 'Ibu Yani', color: '#a855f7', password: 'yani123', coordinatorId: 'sp_aris', roleNote: 'R. Guru Prp & Lk, BK, R. Kesiswaan, Lab IPA, WC Guru, WC Prp/Lk Gd. C & WC Al Muchtar' },
+      { id: 'st_jejen', name: 'Bapak Jejen', color: '#3b82f6', password: 'jejen123', coordinatorId: 'sp_hendra', roleNote: 'Parkir Motor Siswa, Lapang Basket/Futsal, Depan Lab, Masjid Ibnu Sina, Sampah & Parit Gd. C & D' },
+      { id: 'st_dadi', name: 'Bapak Dadi', color: '#10b981', password: 'dadi123', coordinatorId: 'sp_hendra', roleNote: 'Penataan Taman & Babad Rumput, Halaman Depan & Kolam, Perpustakaan, Bank Sampah/TPS/Komposer' },
+      { id: 'st_asep_w', name: 'Bapak Asep Waludin', color: '#64748b', password: 'asepw123', coordinatorId: 'sp_aris', roleNote: 'Sopir, Parkir Motor Guru, Kantin, Belakang Koperasi, Masalah Listrik & Kelancaran Sumber/Saluran/Keran Air' },
+      { id: 'st_rizal', name: 'Bapak Rizal', color: '#14b8a6', password: 'rizal123', coordinatorId: 'sp_rina', roleNote: 'Lapang Upacara, Teater Terbuka, Parkir Mobil, UKS, Labkom 4, Kelas 10-A, WC dekat Kelas & WC GOR' },
+      { id: 'st_rizki', name: 'Bapak Rizki', color: '#ec4899', password: 'rizki123', coordinatorId: 'sp_rina', roleNote: 'Taman Literasi, Lorong & Kelas XI (11-A s/d 11-L), Blok Kelas XII (12-A s/d 12-H)' },
+      { id: 'st_asep', name: 'Bapak Asep', color: '#f59e0b', password: 'asep123', coordinatorId: 'sp_hendra', roleNote: 'Aula & Lorongnya, Lobi, R. TU, Labkom 1–3, WC Siswa dekat TU, WC Belakang Koperasi & Eks Kantin' },
+      { id: 'st_nanang', name: 'Bapak Nanang', color: '#8b5cf6', password: 'nanang123', coordinatorId: 'sp_rina', roleNote: 'WC Gd. 3 Lantai (12 Unit), WC 8 Unit, Penataan Taman & Babad Rumput, Green House, GOR, R. OSIS & IKA Smanti' }
     ];
 
     const DEFAULT_ASSETS = [
@@ -1617,7 +1748,6 @@
       { id: 'ast_6', code: 'ALT-01', name: 'Sapu Ijuk & Pel Lantai', category: 'Alat Kebersihan', stock: 3, minStock: 4, unit: 'set' }
     ];
 
-    // DENAH ASLI SMAN 3 KOTA SUKABUMI (108 TITIK)
     const RAW_EXCEL_ZONES = [
       { label: "GREEN HOUASE", r1: 5, c1: 2, r2: 6, c2: 5 },
       { label: "BANK SAMPAH", r1: 7, c1: 2, r2: 8, c2: 5 },
@@ -1741,8 +1871,55 @@
       { label: "LAPANG BASKET", r1: 41, c1: 55, r2: 55, c2: 69 }
     ];
 
+    function resolveOfficialStaffForZone(raw) {
+      const lbl = raw.label.trim();
+      const up = lbl.toUpperCase();
+
+      // 1. Ibu Yayah: R. Kurikulum & Sarana (R. WAKSEK), R. Kasek, R. Pertemuan, WC Kasek/Kurikulum (WC 5), WC Satpam, Gerbang Utama, Pos Satpam
+      if (['R. WAKSEK', 'R. KASEK', 'R. PERTEMUAN', 'WC 5', 'GERBANG UTAMA', 'POS SATPAM'].includes(up)) return 'st_yayah';
+      if (up === 'WC' && raw.r1 === 54 && raw.c1 === 25) return 'st_yayah';
+
+      // 2. Ibu Yani: R. Guru Prp & Lk, BK, R. Kesiswaan, Lab Kimia/Biologi/Fisika (Lab IPA), WC Guru (WC 2 r1=38), WC 2 UNIT (r1=35 c1=50), WC deretan Lab IPA (r1=11)
+      if (['R. GURU PEREMPUAN', 'R. GURU LAKI LAKI', 'BK', 'R KESISWAAN', 'LAB.KIMIA', 'LAB. BIOLOGI', 'LAB. FISIKA'].includes(up)) return 'st_yani';
+      if (up === 'WC 2' && raw.r1 === 38 && raw.c1 === 36) return 'st_yani';
+      if (up === 'WC 2 UNIT' && raw.r1 === 35 && raw.c1 === 50) return 'st_yani';
+      if (up === 'WC' && raw.r1 === 11) return 'st_yani';
+
+      // 3. Bapak Jejen: Parkir Motor Siswa, Lapang Basket/Futsal, Masjid Ibnu Sina, Blok Gd. C & D (10-B..10-G, 10 I..10 L, R. Agama, WC 5 UNIT)
+      if (['MESJID IBNU SINA', 'PARKIR MOTOR SISWA', 'LAPANG BASKET', 'LAPANG FUTSAL', 'R. AGAMA', 'WC 5 UNIT'].includes(up)) return 'st_jejen';
+      if (['10-B', '10-C', '10-D', '10-E', '10-F', '10-G', '10 I', '10 J', '10 K', '10 L'].includes(up)) return 'st_jejen';
+
+      // 4. Bapak Dadi: Taman & Babad Rumput, Perpustakaan, Bank Sampah, TPS, Komposer, Gerbang Barat, Gudang, R. Kesenian, R Padus
+      if (['PERPUSTAKAN', 'TAMAN', 'BANK SAMPAH', 'TPS', 'KOMPOSER', 'GERBANG BARAT', 'GUDANG', 'R. KESENIAN', 'R PADUS'].includes(up)) return 'st_dadi';
+
+      // 5. Bapak Asep Waludin: Parkir Motor Guru, Kantin, Koperasi, Eks Kantin (+ Sopir, Kelistrikan & Air)
+      if (['PARKIR MOTOR GURU', 'KANTIN', 'KOPERASI', 'EKS KANTIN'].includes(up)) return 'st_asep_w';
+
+      // 6. Bapak Rizal: Lapang Upacara, Teater Terbuka, Lapang Parkir Mobil, UKS, Lab.Kom 4, 10-A, 10 H, Ruang Inovasi, WC GOR (WC 2 UNIT r1=27), WC UKS (WC 2 r1=36)
+      if (['LAPANGAN UPACARA', 'TEATER TERBUKA', 'LAPANG PARKIR MOBIL', 'UKS', 'LAB.KOM 4', '10-A', '10 H', 'RUANG INOVASI'].includes(up)) return 'st_rizal';
+      if (up === 'WC 2 UNIT' && raw.r1 === 27) return 'st_rizal';
+      if (up === 'WC 2' && raw.r1 === 36) return 'st_rizal';
+
+      // 7. Bapak Rizki: Taman Literasi, Lorong & Kelas XI (11-A..11-L, L1/L2/L3 Gd. XI), Blok Kelas XII (12-A..12-H)
+      if (up === 'TAMAN LITERASI') return 'st_rizki';
+      if (up.startsWith('11-') || ['12-A', '12-B', '12-C', '12-D', '12-E', '12-F', '12-G', '12-H'].includes(up)) return 'st_rizki';
+      if (['L 1', 'L 2', 'L 3'].includes(up) && raw.c1 === 58) return 'st_rizki';
+
+      // 8. Bapak Asep: Aula, Lobi, R. TU, Lab Komp 1–3, WC 2 UNIT (dekat TU r1=35 c1=20), WC belakang koperasi (r1=53/54 c1=12/14), 12 I, 12 J, L2 (sebelah Perpus c1=9)
+      if (['AULA', 'LOBI', 'R. TU', 'LAB. KOMP 1', 'LAB. KOMP 2', 'LAB. KOMP 3', '12 I', '12 J'].includes(up)) return 'st_asep';
+      if (up === 'WC 2 UNIT' && raw.r1 === 35 && raw.c1 === 20) return 'st_asep';
+      if (up === 'WC' && (raw.c1 === 12 || raw.c1 === 14)) return 'st_asep';
+      if (up === 'L2' && raw.c1 === 9) return 'st_asep';
+
+      // 9. Bapak Nanang: Green House, GOR, WC 12 UNIT, WC 8 UNIT, L 1/L 2 (c1=45), R.OSIS & MPK, R. IKA SMANTI
+      if (['GREEN HOUASE', 'GOR', 'WC 12 UNIT', 'WC 8 UNIT', 'R.OSIS & MPK', 'R. IKA SMANTI'].includes(up)) return 'st_nanang';
+      if (['L 1', 'L 2'].includes(up) && raw.c1 === 45) return 'st_nanang';
+
+      return 'st_dadi';
+    }
+
     let appState = {
-      wakaProfile: { name: 'Waka Sarana', avatar: '' },
+      wakaProfile: { name: OFFICIAL_LEADERSHIP_2026.wakaName, avatar: '' },
       sarpras: JSON.parse(JSON.stringify(DEFAULT_SARPRAS)),
       customUsers: [],
       staff: JSON.parse(JSON.stringify(DEFAULT_STAFF)),
@@ -1754,6 +1931,7 @@
       loans: [],
       assets: JSON.parse(JSON.stringify(DEFAULT_ASSETS)),
       assetLogs: [],
+      announcements: [],
       badal: {},
       badalAssignments: {},
       badalLogs: [],
@@ -1924,7 +2102,7 @@
     // =========================================================================
     function buildDefaultZones() {
       return RAW_EXCEL_ZONES.map((raw, idx) => {
-        const assignedStaff = DEFAULT_STAFF[idx % DEFAULT_STAFF.length];
+        const staffId = resolveOfficialStaffForZone(raw);
         let freq = 'Harian';
         if (raw.label.includes('TAMAN') || raw.label.includes('GREEN') || raw.label.includes('Komposer')) freq = 'Mingguan';
         if (raw.label.includes('GUDANG') || raw.label.includes('TPS')) freq = 'Bulanan';
@@ -1935,7 +2113,7 @@
           c1: raw.c1,
           r2: raw.r2,
           c2: raw.c2,
-          staffId: assignedStaff ? assignedStaff.id : '',
+          staffId,
           frequency: freq,
           notes: '',
           completedToday: false,
@@ -1943,6 +2121,32 @@
           lastNote: ''
         };
       });
+    }
+
+    function applyOfficial2026Plotting() {
+      pushUndoSnapshot();
+      const existingMap = new Map((appState.staff || []).map(s => [s.id, s]));
+      appState.staff = DEFAULT_STAFF.map(def => {
+        const prev = existingMap.get(def.id);
+        return {
+          ...def,
+          avatar: prev?.avatar || '',
+          password: prev?.password || def.password
+        };
+      });
+      if (!appState.wakaProfile?.name || appState.wakaProfile.name === 'Waka Sarana') {
+        appState.wakaProfile = { ...appState.wakaProfile, name: OFFICIAL_LEADERSHIP_2026.wakaName };
+      }
+
+      const rawByIndex = new Map(RAW_EXCEL_ZONES.map((r, i) => [`zn_${i + 1}`, r]));
+      appState.zones.forEach(z => {
+        const rawMatch = rawByIndex.get(z.id) || { label: z.name, r1: z.r1, c1: z.c1, r2: z.r2, c2: z.c2 };
+        z.staffId = resolveOfficialStaffForZone(rawMatch);
+      });
+      appState.savedMapSnapshot = JSON.parse(JSON.stringify(appState.zones));
+      saveState();
+      renderAllActiveViews();
+      showToast('Pembagian Tugas Resmi 2026 (9 Petugas) berhasil diterapkan ke seluruh denah!');
     }
 
     function loadState() {
@@ -1958,6 +2162,7 @@
             staff: Array.isArray(parsed.staff) && parsed.staff.length ? parsed.staff : JSON.parse(JSON.stringify(DEFAULT_STAFF)),
             zones: Array.isArray(parsed.zones) && parsed.zones.length ? parsed.zones : buildDefaultZones(),
             assets: Array.isArray(parsed.assets) && parsed.assets.length ? parsed.assets : JSON.parse(JSON.stringify(DEFAULT_ASSETS)),
+            announcements: Array.isArray(parsed.announcements) ? parsed.announcements : [],
             pins: parsed.pins || { WAKA_SARANA: '1234', STAFF: '2345' }
           };
         } else {
@@ -1985,6 +2190,7 @@
       }
       updateNavBadges();
       renderWakaNotifications();
+      renderAnnouncementsEverywhere();
       if (!skipCloudSync) {
         hasPendingLocalChanges = true;
         lastLocalMutationAt = Date.now();
@@ -2161,6 +2367,9 @@
       }
 
       if (!preserveLocalPending) {
+        if (Array.isArray(d.announcements)) {
+          appState.announcements = d.announcements;
+        }
         if (Array.isArray(d.assets) && d.assets.length > 0) {
           appState.assets = d.assets.map(a => ({ ...a, stock: Number(a.stock), minStock: Number(a.minStock) }));
         }
@@ -2293,6 +2502,7 @@
       updateNavBadges();
       checkAbsentAttendanceAlert();
       renderWakaNotifications();
+      renderAnnouncementsEverywhere();
       if (!authState.loggedIn) return;
       if (uiState.activeTab === 'map') renderMap();
       else if (uiState.activeTab === 'mobile') renderMobileView();
@@ -2314,6 +2524,245 @@
           pullFromGoogleSheets(false);
         }
       });
+    }
+
+    // =========================================================================
+    // PENGUMUMAN RESMI WAKASEK (TAMPIL DI SEMUA USER & HP PETUGAS)
+    // =========================================================================
+    function openAnnouncementModal() {
+      document.getElementById('ann-title-input').value = '';
+      document.getElementById('ann-body-input').value = '';
+      document.getElementById('ann-priority-select').value = 'INFO';
+      document.getElementById('ann-target-select').value = 'ALL';
+      renderActiveAnnouncementsModalList();
+      document.getElementById('announcement-modal').classList.remove('hidden');
+    }
+
+    function closeAnnouncementModal() {
+      document.getElementById('announcement-modal').classList.add('hidden');
+    }
+
+    function publishNewAnnouncement() {
+      const title = document.getElementById('ann-title-input').value.trim();
+      const body = document.getElementById('ann-body-input').value.trim();
+      const priority = document.getElementById('ann-priority-select').value;
+      const target = document.getElementById('ann-target-select').value;
+
+      if (!title || !body) {
+        showToast('Judul dan isi pengumuman wajib diisi.', 'error');
+        return;
+      }
+
+      if (!Array.isArray(appState.announcements)) appState.announcements = [];
+      appState.announcements.unshift({
+        id: 'ann_' + Date.now(),
+        title,
+        body,
+        priority,
+        target,
+        author: getActiveUserProfileInfo().name,
+        createdAt: `${getTodayISO()} ${getCurrentTimeHM()}`
+      });
+
+      document.getElementById('ann-title-input').value = '';
+      document.getElementById('ann-body-input').value = '';
+      saveState();
+      renderActiveAnnouncementsModalList();
+      showToast('Pengumuman berhasil diterbitkan ke semua pengguna!');
+    }
+
+    function deleteAnnouncement(annId) {
+      appState.announcements = (appState.announcements || []).filter(a => String(a.id) !== String(annId));
+      saveState();
+      renderActiveAnnouncementsModalList();
+      showToast('Pengumuman dihapus.');
+    }
+
+    function renderActiveAnnouncementsModalList() {
+      const box = document.getElementById('ann-active-list');
+      if (!box) return;
+      const list = appState.announcements || [];
+      if (list.length === 0) {
+        box.innerHTML = `<div class="text-slate-400 italic">Belum ada pengumuman aktif saat ini.</div>`;
+        return;
+      }
+      box.innerHTML = list.map(a => `
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-2">
+          <div>
+            <div class="font-extrabold text-slate-900">${a.priority === 'URGENT' ? '🚨' : a.priority === 'PENTING' ? '⚠️' : '📢'} ${a.title}</div>
+            <div class="text-slate-700 mt-0.5">${a.body}</div>
+            <div class="text-[10px] text-slate-400 mt-1">Oleh ${a.author} • ${a.createdAt}</div>
+          </div>
+          <button type="button" onclick="deleteAnnouncement('${a.id}')" class="px-2 py-1 rounded bg-rose-50 text-rose-700 font-bold text-[10px] shrink-0">Hapus</button>
+        </div>
+      `).join('');
+    }
+
+    function renderAnnouncementsEverywhere() {
+      const list = appState.announcements || [];
+      const isMonday = new Date().getDay() === 1;
+
+      // 1. Desktop Banner (Waka, Staff, Pimpinan/TU)
+      const deskBanner = document.getElementById('global-announcement-banner');
+      if (deskBanner) {
+        const visibleDesk = list.filter(a => a.target === 'ALL' || authState.role === 'WAKA_SARANA');
+        if (authState.loggedIn && authState.role !== 'PETUGAS' && visibleDesk.length > 0) {
+          const latest = visibleDesk[0];
+          const tone = latest.priority === 'URGENT'
+            ? 'bg-rose-50 border-rose-300 text-rose-950'
+            : latest.priority === 'PENTING'
+              ? 'bg-amber-50 border-amber-300 text-amber-950'
+              : 'bg-indigo-50 border-indigo-200 text-indigo-950';
+          deskBanner.innerHTML = `
+            <div class="p-3 rounded-2xl border ${tone} flex flex-wrap items-center justify-between gap-2 text-xs shadow-2xs">
+              <div>
+                <span class="font-extrabold">📢 PENGUMUMAN (${latest.title}):</span>
+                <span>${latest.body}</span>
+                <span class="text-[10px] opacity-75 ml-1.5">— ${latest.author} (${latest.createdAt})</span>
+              </div>
+              ${authState.role === 'WAKA_SARANA'
+                ? `<button type="button" onclick="openAnnouncementModal()" class="px-2.5 py-1 rounded-lg bg-white/80 hover:bg-white border border-current/20 font-extrabold text-[11px]">Kelola (${visibleDesk.length})</button>`
+                : ''}
+            </div>
+          `;
+          deskBanner.classList.remove('hidden');
+        } else {
+          deskBanner.classList.add('hidden');
+        }
+      }
+
+      // 2. Mobile Petugas Banner (Pengumuman Wakasek + Catatan Senin Bersih-Bersih)
+      const mobBox = document.getElementById('mob-announcement-box');
+      if (mobBox) {
+        const cards = [];
+        if (isMonday) {
+          cards.push(`
+            <div class="p-3 rounded-2xl bg-emerald-600 text-white shadow-xs text-xs space-y-0.5">
+              <div class="font-extrabold">📅 JADWAL HARI SENIN: BERSIH-BERSIH DI LAPANG UPACARA</div>
+              <div class="text-[11px] text-emerald-100">Seluruh karyawan kebersihan bersama-sama membersihkan area Lapang Upacara sesuai pembagian tugas 2026.</div>
+            </div>
+          `);
+        }
+        list.forEach(a => {
+          const cardTone = a.priority === 'URGENT'
+            ? 'bg-rose-600 text-white'
+            : a.priority === 'PENTING'
+              ? 'bg-amber-500 text-white'
+              : 'bg-indigo-600 text-white';
+          cards.push(`
+            <div class="p-3 rounded-2xl ${cardTone} shadow-xs text-xs space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-extrabold">📢 ${a.title}</span>
+                <span class="text-[9px] bg-white/20 px-2 py-0.5 rounded-full font-bold">${a.createdAt}</span>
+              </div>
+              <div class="text-[11px] leading-relaxed opacity-95">${a.body}</div>
+              <div class="text-[10px] opacity-80 font-semibold">— ${a.author}</div>
+            </div>
+          `);
+        });
+
+        if (cards.length > 0) {
+          mobBox.innerHTML = cards.join('');
+          mobBox.classList.remove('hidden');
+        } else {
+          mobBox.classList.add('hidden');
+        }
+      }
+    }
+
+    // =========================================================================
+    // CETAK DENAH PLOTTING PETUGAS (PRINT DENAH)
+    // =========================================================================
+    function printDenahMap() {
+      const container = document.getElementById('print-map-container');
+      const reportContainer = document.getElementById('print-report-container');
+      if (!container) return;
+
+      if (reportContainer) reportContainer.classList.add('hidden');
+      container.classList.remove('hidden');
+
+      const todayLabel = formatIndonesianDateWithDay(getTodayISO());
+      const legendHtml = appState.staff.map(st => {
+        const count = appState.zones.filter(z => getEffectiveAssignee(z).staff?.id === st.id).length;
+        return `
+          <div style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid #cbd5e1;border-radius:999px;background:#f8fafc;font-size:10px;font-weight:700;">
+            <span style="display:inline-block;width:11px;height:11px;border-radius:999px;background:${st.color};"></span>
+            <span>${st.name} (${count} Area)</span>
+          </div>
+        `;
+      }).join('');
+
+      const boxesHtml = appState.zones.map(zone => {
+        const eff = getEffectiveAssignee(zone);
+        const st = eff.staff;
+        const left = (zone.c1 - 1) * CELL_W;
+        const top = (zone.r1 - 1) * CELL_H;
+        const width = Math.max(1, zone.c2 - zone.c1 + 1) * CELL_W;
+        const height = Math.max(1, zone.r2 - zone.r1 + 1) * CELL_H;
+        const bgColor = st ? st.color : '#e2e8f0';
+        const textColor = st ? '#ffffff' : '#0f172a';
+
+        return `
+          <div style="position:absolute;left:${left}px;top:${top}px;width:${width}px;height:${height}px;background:${bgColor};color:${textColor};border:1px solid rgba(15,23,42,0.35);border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2px;overflow:hidden;box-sizing:border-box;">
+            <div style="font-size:8.5px;font-weight:800;line-height:1.1;">${zone.name}</div>
+            ${st && height >= 34 ? `<div style="font-size:7.5px;font-weight:600;opacity:0.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">${st.name.replace(/^Bapak |^Ibu /, '')}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div style="border-bottom:2px solid #0f172a;padding-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:15px;font-weight:900;letter-spacing:-0.01em;">PETA PLOTTING TUGAS KEBERSIHAN & SARPRAS SMAN 3 KOTA SUKABUMI</div>
+            <div style="font-size:11px;font-weight:700;color:#334155;">Total Area: ${appState.zones.length} Titik Lokasi • Berlaku Mulai April 2026</div>
+          </div>
+          <div style="text-align:right;font-size:10px;">
+            <div><strong>Tanggal Cetak:</strong> ${todayLabel}</div>
+            <div><strong>Catatan:</strong> Senin Bersih-Bersih di Lapang Upacara</div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:6px;padding:6px 0;">
+          ${legendHtml}
+        </div>
+
+        <div style="width:100%;overflow:hidden;border:1px solid #94a3b8;border-radius:8px;background:#ffffff;height:860px;position:relative;">
+          <div style="position:relative;width:1460px;height:1320px;transform:scale(0.64);transform-origin:top left;">
+            ${boxesHtml}
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;padding-top:14px;text-align:center;font-size:10px;">
+          <div>
+            <div>Mengetahui,</div>
+            <div style="font-weight:700;">Kepala Sekolah SMAN 3 Sukabumi</div>
+            <div style="height:44px;"></div>
+            <div style="font-weight:800;text-decoration:underline;">${OFFICIAL_LEADERSHIP_2026.kepsekName}</div>
+            <div>NIP. ${OFFICIAL_LEADERSHIP_2026.kepsekNip}</div>
+          </div>
+          <div>
+            <div>Menyetujui,</div>
+            <div style="font-weight:700;">Penanggung Jawab Karyawan</div>
+            <div style="height:44px;"></div>
+            <div style="font-weight:800;text-decoration:underline;">${OFFICIAL_LEADERSHIP_2026.pjName}</div>
+            <div>NIP. ${OFFICIAL_LEADERSHIP_2026.pjNip}</div>
+          </div>
+          <div>
+            <div>Sukabumi, ${todayLabel}</div>
+            <div style="font-weight:700;">Wakil Kepala Sekolah Bidang Sarana</div>
+            <div style="height:44px;"></div>
+            <div style="font-weight:800;text-decoration:underline;">${appState.wakaProfile?.name || OFFICIAL_LEADERSHIP_2026.wakaName}</div>
+            <div>NIP. ${OFFICIAL_LEADERSHIP_2026.wakaNip}</div>
+          </div>
+        </div>
+      `;
+
+      setTimeout(() => {
+        window.print();
+        setTimeout(() => {
+          container.classList.add('hidden');
+        }, 500);
+      }, 150);
     }
 
     // =========================================================================
@@ -2570,7 +3019,7 @@
 
     function getActiveUserProfileInfo() {
       if (authState.role === 'WAKA_SARANA') {
-        return { name: appState.wakaProfile?.name || 'Waka Sarana', roleLabel: 'Waka Sarana', avatar: appState.wakaProfile?.avatar || '', color: '#059669' };
+        return { name: appState.wakaProfile?.name || OFFICIAL_LEADERSHIP_2026.wakaName, roleLabel: 'Waka Sarana', avatar: appState.wakaProfile?.avatar || '', color: '#059669' };
       }
       if (authState.role === 'STAFF') {
         const sp = (appState.sarpras || []).find(s => s.id === authState.sarprasId) || appState.sarpras[0];
@@ -2604,11 +3053,13 @@
       document.getElementById('tab-btn-loans').classList.toggle('hidden', !(isWaka || isStaff || isCustom));
       document.getElementById('tab-btn-assets').classList.toggle('hidden', !(isWaka || isStaff || isCustom));
       document.getElementById('btn-pin-settings').classList.toggle('hidden', !isWaka);
+      document.getElementById('btn-waka-announcement').classList.toggle('hidden', !isWaka);
       document.getElementById('coordinator-map-actions').classList.toggle('hidden', !(isWaka || isStaff));
 
       populateCoordinatorFilterSelect();
       updateNavBadges();
       renderWakaNotifications();
+      renderAnnouncementsEverywhere();
 
       if (isPetugas) {
         switchMainTab('mobile');
@@ -2660,11 +3111,12 @@
     function renderAllActiveViews() {
       populateCoordinatorFilterSelect();
       updateNavBadges();
+      renderAnnouncementsEverywhere();
       if (authState.loggedIn) applyAuthenticatedUI();
     }
 
     // =========================================================================
-    // PROFIL FOTO PENGGUNA AKTIF
+    // PROFIL FOTO PENGGUNA AKTIF & UBAH PASSWORD SENDIRI
     // =========================================================================
     function openProfileModal() {
       const info = getActiveUserProfileInfo();
@@ -2675,6 +3127,36 @@
 
     function closeProfileModal() {
       document.getElementById('profile-modal').classList.add('hidden');
+    }
+
+    function openSelfChangePasswordModal() {
+      document.getElementById('self-old-pass').value = '';
+      document.getElementById('self-new-pass').value = '';
+      document.getElementById('self-password-modal').classList.remove('hidden');
+    }
+
+    function closeSelfChangePasswordModal() {
+      document.getElementById('self-password-modal').classList.add('hidden');
+    }
+
+    function submitSelfPasswordChange() {
+      const st = getStaffById(authState.staffId);
+      if (!st) return;
+      const oldPass = document.getElementById('self-old-pass').value.trim();
+      const newPass = document.getElementById('self-new-pass').value.trim();
+
+      if (oldPass !== (st.password || '1234')) {
+        showToast('Password lama tidak sesuai!', 'error');
+        return;
+      }
+      if (!newPass || newPass.length < 4) {
+        showToast('Password baru minimal 4 karakter.', 'error');
+        return;
+      }
+      st.password = newPass;
+      saveState();
+      closeSelfChangePasswordModal();
+      showToast('Password login Anda berhasil diperbarui!');
     }
 
     function compressImageFile(file, maxW, quality, cb) {
@@ -3133,7 +3615,7 @@
     }
 
     // =========================================================================
-    // MODAL KELOLA PENGGUNA MANUAL, STAFF SARPRAS & PETUGAS
+    // MODAL KELOLA PENGGUNA MANUAL, STAFF SARPRAS & PETUGAS (EDIT WARNA/NAMA/PASS)
     // =========================================================================
     function openStaffManagerModal() {
       const isWaka = authState.role === 'WAKA_SARANA';
@@ -3151,6 +3633,54 @@
 
     function closeStaffManagerModal() {
       document.getElementById('staff-modal').classList.add('hidden');
+    }
+
+    function openEditStaffModal(staffId) {
+      const st = getStaffById(staffId);
+      if (!st) return;
+      editingStaffMemberId = staffId;
+      document.getElementById('edit-staff-name').value = st.name || '';
+      document.getElementById('edit-staff-color').value = st.color || '#10b981';
+      document.getElementById('edit-staff-pass').value = st.password || '1234';
+      const coordSel = document.getElementById('edit-staff-coord');
+      coordSel.innerHTML = (appState.sarpras || []).map(sp => `<option value="${sp.id}">${sp.name}</option>`).join('');
+      coordSel.value = st.coordinatorId || (appState.sarpras[0]?.id || '');
+      document.getElementById('edit-staff-modal').classList.remove('hidden');
+    }
+
+    function closeEditStaffModal() {
+      document.getElementById('edit-staff-modal').classList.add('hidden');
+      editingStaffMemberId = null;
+    }
+
+    function saveEditedStaffMember() {
+      const st = getStaffById(editingStaffMemberId);
+      if (!st) return;
+      const newName = document.getElementById('edit-staff-name').value.trim();
+      const newColor = document.getElementById('edit-staff-color').value;
+      const newPass = document.getElementById('edit-staff-pass').value.trim();
+      const newCoord = document.getElementById('edit-staff-coord').value;
+
+      if (!newName) {
+        showToast('Nama petugas tidak boleh kosong.', 'error');
+        return;
+      }
+      if (!newPass) {
+        showToast('Password petugas tidak boleh kosong.', 'error');
+        return;
+      }
+
+      st.name = newName;
+      st.color = newColor;
+      st.password = newPass;
+      st.coordinatorId = newCoord;
+
+      saveState();
+      closeEditStaffModal();
+      renderStaffManagerList();
+      renderMap();
+      if (uiState.activeTab === 'recap') renderRecapView();
+      showToast(`Data & warna denah "${newName}" berhasil diperbarui!`);
     }
 
     function addNewCustomUser() {
@@ -3289,15 +3819,16 @@
       box.innerHTML = appState.staff.map(st => {
         const coord = (appState.sarpras || []).find(sp => sp.id === st.coordinatorId);
         return `
-          <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-            <div class="flex items-center gap-2">
-              <span class="w-4 h-4 rounded-full shrink-0" style="background:${st.color}"></span>
+          <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-slate-200">
+            <div class="flex items-center gap-2.5">
+              <span class="w-5 h-5 rounded-full shrink-0 border border-slate-300 shadow-2xs" style="background:${st.color}" title="Warna di Denah"></span>
               <div>
                 <div class="font-extrabold text-slate-900">${st.name}</div>
                 <div class="text-[10px] text-slate-500">Koordinator: ${coord ? coord.name : '-'} • Pass: <strong>${st.password || '1234'}</strong></div>
               </div>
             </div>
-            <div class="flex items-center gap-1.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="openEditStaffModal('${st.id}')" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 font-extrabold text-[10px]">✏️ Edit / Warna / Pass</button>
               <button type="button" onclick="copyPetugasMagicLink('${st.id}')" class="px-2.5 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-900 font-extrabold text-[10px]">🔗 Link HP</button>
               <button type="button" onclick="removeStaffMember('${st.id}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[10px]">Hapus</button>
             </div>
@@ -3649,10 +4180,20 @@
       const lockBanner = document.getElementById('mob-past-date-lock-banner');
       const resetTodayBtn = document.getElementById('mob-reset-today-btn');
       const picker = document.getElementById('mob-task-date-picker');
+      const roleNoteBox = document.getElementById('mob-special-role-note');
       if (!listEl) return;
 
       const st = getStaffById(authState.staffId) || appState.staff[0];
       if (!st) return;
+
+      if (roleNoteBox) {
+        if (st.roleNote) {
+          roleNoteBox.innerHTML = `📋 <strong>Rincian Tugas Resmi:</strong> ${st.roleNote}`;
+          roleNoteBox.classList.remove('hidden');
+        } else {
+          roleNoteBox.classList.add('hidden');
+        }
+      }
 
       const todayIso = getTodayISO();
       if (!uiState.mobileTaskDate) uiState.mobileTaskDate = todayIso;
@@ -3722,7 +4263,6 @@
 
           <p class="text-[11px] text-slate-700 leading-relaxed">${iss.desc}</p>
 
-          <!-- Timeline Tanggal Pelaporan & Tanggal Selesai -->
           <div class="grid grid-cols-1 gap-1 p-2 rounded-xl bg-white border border-slate-200/80 text-[10px]">
             <div class="flex items-center justify-between gap-2">
               <span class="text-slate-500 font-semibold">📅 Tgl Pelaporan:</span>
@@ -3734,7 +4274,6 @@
             </div>
           </div>
 
-          <!-- Stepper Progres 3 Tahap -->
           <div class="grid grid-cols-3 gap-1 pt-0.5 text-center text-[9px] font-extrabold">
             <div class="p-1.5 rounded-xl ${step1Done ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-400'}">
               <div>1. Terkirim</div>
@@ -3767,6 +4306,8 @@
     function renderMobileView() {
       const st = getStaffById(authState.staffId) || appState.staff[0];
       if (!st) return;
+
+      renderAnnouncementsEverywhere();
 
       document.getElementById('mobile-staff-display-name').textContent = st.name;
       document.getElementById('mobile-staff-avatar').innerHTML = renderAvatarHTML(st.avatar, st.name, st.color);
@@ -4759,7 +5300,7 @@
       const staff = getStaffById(staffId);
       if (!staff) return;
 
-      const wakaName = appState.wakaProfile?.name || 'Waka Sarana';
+      const wakaName = appState.wakaProfile?.name || OFFICIAL_LEADERSHIP_2026.wakaName;
       const existingIdx = (appState.attendanceLogs || []).findIndex(a => String(a.staffId) === String(staffId) && normalizeISODate(a.date) === targetDate);
 
       let record;
@@ -5252,7 +5793,10 @@
 
     function buildAndRenderPrintReport() {
       const container = document.getElementById('print-report-container');
+      const mapPrintContainer = document.getElementById('print-map-container');
       if (!container) return;
+      if (mapPrintContainer) mapPrintContainer.classList.add('hidden');
+      container.classList.remove('hidden');
 
       const staffFilter = document.getElementById('pdf-filter-staff')?.value || 'ALL';
       const periodType = document.getElementById('pdf-period-type')?.value || 'HARIAN';
@@ -5296,7 +5840,7 @@
         isDateInPeriod(iss.createdAt) && (staffFilter === 'ALL' || String(iss.staffId) === String(staffFilter))
       );
 
-      const wakaName = appState.wakaProfile?.name || 'Waka Sarana';
+      const wakaName = appState.wakaProfile?.name || OFFICIAL_LEADERSHIP_2026.wakaName;
 
       container.innerHTML = `
         <div class="border-b-2 border-slate-900 pb-3 flex items-center justify-between">
@@ -5400,12 +5944,27 @@
           </table>
         </div>
 
-        <div class="pt-8 flex justify-end">
-          <div class="text-center w-64 text-[11px]">
+        <div class="pt-8 grid grid-cols-3 gap-4 text-center text-[11px]">
+          <div>
+            <div>Mengetahui,</div>
+            <div class="font-bold">Kepala Sekolah SMAN 3 Sukabumi</div>
+            <div class="h-14"></div>
+            <div class="font-extrabold underline">${OFFICIAL_LEADERSHIP_2026.kepsekName}</div>
+            <div>NIP. ${OFFICIAL_LEADERSHIP_2026.kepsekNip}</div>
+          </div>
+          <div>
+            <div>Menyetujui,</div>
+            <div class="font-bold">Penanggung Jawab Karyawan</div>
+            <div class="h-14"></div>
+            <div class="font-extrabold underline">${OFFICIAL_LEADERSHIP_2026.pjName}</div>
+            <div>NIP. ${OFFICIAL_LEADERSHIP_2026.pjNip}</div>
+          </div>
+          <div>
             <div>Sukabumi, ${formatIndonesianDateWithDay(getTodayISO())}</div>
-            <div class="font-bold">Mengetahui, Wakil Kepala Sekolah Bidang Sarpras</div>
-            <div class="h-16"></div>
+            <div class="font-bold">Wakil Kepala Sekolah Bidang Sarana</div>
+            <div class="h-14"></div>
             <div class="font-extrabold underline">${wakaName}</div>
+            <div>NIP. ${OFFICIAL_LEADERSHIP_2026.wakaNip}</div>
           </div>
         </div>
       `;
@@ -5416,6 +5975,9 @@
       closePdfOptionsModal();
       setTimeout(() => {
         window.print();
+        setTimeout(() => {
+          document.getElementById('print-report-container')?.classList.add('hidden');
+        }, 500);
       }, 150);
     }
 
@@ -5497,6 +6059,7 @@
       startPetugasGpsWatcher();
       checkAbsentAttendanceAlert();
       updateNavBadges();
+      renderAnnouncementsEverywhere();
 
       if (cloudConfig.webAppUrl) {
         pullFromGoogleSheets(false);
