@@ -199,6 +199,7 @@
           <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
           <span id="cloud-btn-label">☁️ Auto-Sync</span>
         </button>
+        <button type="button" onclick="pullFromGoogleSheets(true)" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200" title="Tarik data terbaru dari Google Sheets">🔄 Sync</button>
         <button type="button" id="btn-pin-settings" onclick="openPinSettingsModal()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700" title="Ubah PIN">🔑 PIN</button>
         <button type="button" onclick="logoutUser()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200">🚪 Keluar</button>
       </div>
@@ -1679,7 +1680,7 @@
     const STORAGE_KEY = 'sim_kebersihan_sman3_v7';
     const CLOUD_CONFIG_KEY = 'sim_sarpras_cloud_cfg_v1';
     const AUTH_SESSION_KEY = 'sim_sarpras_auth_session_v1';
-    const DEFAULT_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxrrb6npUjvZ9Ldu7cDJtZdmlOOeUa66L3k52XpVVJOM_yxdoylZ8UogYE7276leqSh3Q/exec';
+    const DEFAULT_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwU1nHCDomLIln0X-a7OnTYmvHh9YQJEQr27hJmMUnh8nDcdeD-oWzYoh3oiuB1gsAxQQ/exec';
     const CELL_W = 20;
     const CELL_H = 20;
     const SCHOOL_COORDS = {
@@ -1876,6 +1877,192 @@
     // =========================================================================
     // UTILITAS WAKTU WIB SERVER, FORMAT TANGGAL & NOTIFIKASI TOAST
     // =========================================================================
+    function getStaffById(staffId) {
+      return (appState.staff || []).find(s => String(s.id) === String(staffId)) || null;
+    }
+
+    function isStaffExemptFromLocalAttendance(staffOrId) {
+      const st = typeof staffOrId === 'object' ? staffOrId : getStaffById(staffOrId);
+      return Boolean(st && String(st.employmentStatus || '').toUpperCase() === 'ASN');
+    }
+
+    function getEffectiveAssignee(zone) {
+      if (!zone) return { staff: null, originalStaff: null, isBadal: false, reason: '' };
+      const orig = getStaffById(zone.staffId);
+      const b = (appState.badalAssignments || {})[zone.id];
+      if (b && b.substituteId) {
+        const sub = getStaffById(b.substituteId);
+        if (sub) {
+          return {
+            staff: sub,
+            originalStaff: orig,
+            isBadal: true,
+            reason: b.reason || 'Sakit / Izin'
+          };
+        }
+      }
+      return { staff: orig, originalStaff: orig, isBadal: false, reason: '' };
+    }
+
+    function isZoneCompletedOnDate(zone, targetIso = getTodayISO()) {
+      if (!zone) return false;
+      const norm = normalizeISODate(targetIso);
+      const hasLog = (appState.cleaningLogs || []).some(l =>
+        String(l.zoneId) === String(zone.id) && normalizeISODate(l.date) === norm
+      );
+      if (hasLog) return true;
+      if (norm === getTodayISO() && zone.completedToday) return true;
+      return false;
+    }
+
+    function renderAvatarHTML(avatarUrl, name = 'U', bgColor = '#059669') {
+      if (avatarUrl && String(avatarUrl).startsWith('http')) {
+        return `<img src="${avatarUrl}" alt="${name}" class="w-full h-full object-cover" />`;
+      }
+      const initials = String(name || 'U')
+        .replace(/^(Bapak|Ibu|Dr\.|H\.|Hj\.)\s+/i, '')
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(w => w[0] || '')
+        .join('')
+        .toUpperCase() || 'U';
+      return `<div class="w-full h-full flex items-center justify-center text-white font-extrabold" style="background:${bgColor}">${initials}</div>`;
+    }
+
+    function getActiveUserProfileInfo() {
+      if (authState.role === 'WAKA_SARANA') {
+        return {
+          name: appState.wakaProfile?.name || OFFICIAL_LEADERSHIP_2026.wakaName,
+          avatar: appState.wakaProfile?.avatar || '',
+          roleLabel: 'Waka Sarana'
+        };
+      }
+      if (authState.role === 'STAFF') {
+        const sp = (appState.sarpras || []).find(s => String(s.id) === String(authState.sarprasId)) || appState.sarpras?.[0];
+        return {
+          name: sp?.name || 'Staff Sarpras',
+          avatar: '',
+          roleLabel: 'Staff Sarpras'
+        };
+      }
+      if (authState.role === 'PETUGAS') {
+        const st = getStaffById(authState.staffId);
+        return {
+          name: st?.name || 'Petugas Kebersihan',
+          avatar: st?.avatar || '',
+          roleLabel: 'Petugas'
+        };
+      }
+      return {
+        name: OFFICIAL_LEADERSHIP_2026.kepsekName,
+        avatar: '',
+        roleLabel: 'Pimpinan / TU'
+      };
+    }
+
+    function selectLoginRole(role) {
+      authState.role = role;
+      ['WAKA_SARANA', 'STAFF', 'CUSTOM_USER', 'PETUGAS'].forEach(r => {
+        const btn = document.getElementById(`role-btn-${r}`);
+        if (btn) {
+          btn.className = r === role
+            ? 'role-btn p-2.5 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 text-center transition'
+            : 'role-btn p-2.5 rounded-xl border-2 border-slate-200 bg-white text-slate-700 text-center transition';
+        }
+      });
+
+      const pickerWrap = document.getElementById('login-staff-picker-wrap');
+      const pickerLabel = document.getElementById('login-staff-picker-label');
+      const selectEl = document.getElementById('login-staff-select');
+      const hintEl = document.getElementById('login-hint-text');
+
+      if (role === 'WAKA_SARANA' || role === 'CUSTOM_USER') {
+        pickerWrap?.classList.add('hidden');
+        if (hintEl) hintEl.innerHTML = 'Default PIN Waka Sarana / Pimpinan: <strong>1234</strong>';
+      } else if (role === 'STAFF') {
+        pickerWrap?.classList.remove('hidden');
+        if (pickerLabel) pickerLabel.textContent = 'Pilih Staff / Koordinator Sarpras:';
+        if (selectEl) {
+          selectEl.innerHTML = (appState.sarpras || []).map(sp => `<option value="${sp.id}">${sp.name}</option>`).join('');
+        }
+        if (hintEl) hintEl.innerHTML = 'Default PIN Staff Sarpras: <strong>2345</strong>';
+        updateLoginSelectedAvatar();
+      } else if (role === 'PETUGAS') {
+        pickerWrap?.classList.remove('hidden');
+        if (pickerLabel) pickerLabel.textContent = 'Pilih Nama Petugas:';
+        if (selectEl) {
+          selectEl.innerHTML = (appState.staff || []).map(st => `<option value="${st.id}">${st.name}</option>`).join('');
+          if (authState.lockedPetugasId) selectEl.value = authState.lockedPetugasId;
+        }
+        if (hintEl) hintEl.innerHTML = 'Masukkan password akun petugas Anda.';
+        updateLoginSelectedAvatar();
+      }
+    }
+
+    function unlockRoleSelector() {
+      authState.lockedPetugasId = '';
+      document.getElementById('locked-petugas-banner')?.classList.add('hidden');
+      document.getElementById('role-selector-group')?.classList.remove('hidden');
+      selectLoginRole('WAKA_SARANA');
+    }
+
+    function initLoginFromURL() {
+      const params = new URLSearchParams(window.location.search);
+      const petugasParam = params.get('petugas');
+
+      try {
+        const savedSession = sessionStorage.getItem(AUTH_SESSION_KEY);
+        if (savedSession) {
+          const parsed = JSON.parse(savedSession);
+          if (parsed && parsed.loggedIn) {
+            authState = { ...authState, ...parsed };
+            applyAuthenticatedSession();
+            return;
+          }
+        }
+      } catch (e) {}
+
+      if (petugasParam && getStaffById(petugasParam)) {
+        const st = getStaffById(petugasParam);
+        authState.lockedPetugasId = st.id;
+        authState.staffId = st.id;
+        document.getElementById('locked-petugas-banner')?.classList.remove('hidden');
+        document.getElementById('locked-petugas-name').textContent = st.name;
+        document.getElementById('role-selector-group')?.classList.add('hidden');
+        selectLoginRole('PETUGAS');
+      } else {
+        selectLoginRole('WAKA_SARANA');
+      }
+    }
+
+    function openCloudSettingsModal() {
+      const inp = document.getElementById('cloud-webapp-url-input');
+      if (inp) inp.value = cloudConfig.webAppUrl || DEFAULT_WEBAPP_URL;
+      document.getElementById('cloud-settings-modal')?.classList.remove('hidden');
+    }
+
+    async function saveCloudConfigAndSync() {
+      const urlVal = document.getElementById('cloud-webapp-url-input')?.value.trim();
+      if (!urlVal) {
+        showToast('URL Web App Google Apps Script tidak boleh kosong.', 'error');
+        return;
+      }
+      cloudConfig.webAppUrl = urlVal;
+      cloudConfig.autoSync = true;
+      localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify(cloudConfig));
+      document.getElementById('cloud-settings-modal')?.classList.add('hidden');
+      await pushStateToGoogleSheets(true);
+    }
+
+    function startCloudBackgroundPolling() {
+      clearInterval(cloudBackgroundPollTimer);
+      cloudBackgroundPollTimer = setInterval(() => {
+        if (cloudConfig.webAppUrl && !hasPendingLocalChanges && !isCloudSyncInFlight) {
+          pullFromGoogleSheets(false);
+        }
+      }, 30000);
+    }
+
     function showToast(message, type = 'success') {
       const container = document.getElementById('toast-container');
       if (!container) return;
@@ -2209,6 +2396,9 @@
         const json = await res.json();
         if (json && json.ok && json.data) {
           const d = json.data;
+          if (Array.isArray(d.sarpras) && d.sarpras.length > 0) {
+            appState.sarpras = d.sarpras;
+          }
           if (Array.isArray(d.staff) && d.staff.length > 0) {
             const localStatusMap = {};
             (appState.staff || []).forEach(s => {
@@ -2230,150 +2420,17 @@
           if (d.workSchedule) appState.workSchedule = d.workSchedule;
           if (d.badalAssignments) appState.badalAssignments = d.badalAssignments;
           if (Array.isArray(d.announcements)) appState.announcements = d.announcements;
+          if (d.pins) appState.pins = { ...appState.pins, ...d.pins };
           localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+          populateCoordinatorFilterSelect();
+          if (!document.getElementById('login-screen')?.classList.contains('hidden')) {
+            selectLoginRole(authState.role || 'WAKA_SARANA');
+          }
           refreshAllActiveViews();
           if (notify) showToast('⬇️ Data terbaru berhasil ditarik dari Google Sheets!');
         }
-      } catch (e) {}
-    }
-
-    function startCloudBackgroundPolling() {
-      clearInterval(cloudBackgroundPollTimer);
-      cloudBackgroundPollTimer = setInterval(() => pullFromGoogleSheets(false), 30000);
-    }
-
-    function openCloudSettingsModal() {
-      document.getElementById('cloud-webapp-url-input').value = cloudConfig.webAppUrl || DEFAULT_WEBAPP_URL;
-      document.getElementById('cloud-settings-modal').classList.remove('hidden');
-    }
-
-    function saveCloudConfigAndSync() {
-      cloudConfig.webAppUrl = document.getElementById('cloud-webapp-url-input').value.trim();
-      localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify(cloudConfig));
-      document.getElementById('cloud-settings-modal').classList.add('hidden');
-      pushStateToGoogleSheets(true);
-    }
-
-    // =========================================================================
-    // HELPER PETUGAS, BADAL & STATUS ZONA
-    // =========================================================================
-    function getStaffById(id) {
-      return (appState.staff || []).find(s => String(s.id) === String(id)) || null;
-    }
-
-    function isStaffExemptFromLocalAttendance(staffOrId) {
-      const st = typeof staffOrId === 'object' ? staffOrId : getStaffById(staffOrId);
-      return st?.employmentStatus === 'ASN';
-    }
-
-    function getEffectiveAssignee(zone) {
-      if (!zone) return { staff: null, isBadal: false, originalStaff: null, reason: '' };
-      const badalInfo = (appState.badalAssignments || {})[zone.id];
-      if (badalInfo && badalInfo.substituteId) {
-        return {
-          staff: getStaffById(badalInfo.substituteId),
-          isBadal: true,
-          originalStaff: getStaffById(zone.staffId),
-          reason: badalInfo.reason || 'Sakit / Izin'
-        };
-      }
-      return { staff: getStaffById(zone.staffId), isBadal: false, originalStaff: null, reason: '' };
-    }
-
-    function isZoneCompletedOnDate(zone, isoDate = getTodayISO()) {
-      const norm = normalizeISODate(isoDate);
-      return (appState.cleaningLogs || []).some(l =>
-        String(l.zoneId) === String(zone.id) && normalizeISODate(l.date) === norm
-      );
-    }
-
-    function renderAvatarHTML(avatarUrl, name, bgColor = '#0284c7') {
-      if (avatarUrl) {
-        return `<img src="${avatarUrl}" alt="${name}" class="w-full h-full object-cover" />`;
-      }
-      const initials = String(name || 'S3').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
-      return `<div class="w-full h-full flex items-center justify-center text-white font-extrabold" style="background:${bgColor}">${initials}</div>`;
-    }
-
-    function getActiveUserProfileInfo() {
-      if (authState.role === 'WAKA_SARANA') {
-        return { name: appState.wakaProfile?.name || OFFICIAL_LEADERSHIP_2026.wakaName, roleLabel: 'Waka Sarana', avatar: appState.wakaProfile?.avatar || '' };
-      }
-      if (authState.role === 'STAFF') {
-        const sp = (appState.sarpras || []).find(s => s.id === authState.sarprasId);
-        return { name: sp ? sp.name : 'Staff Sarpras', roleLabel: 'Staff Sarpras', avatar: '' };
-      }
-      if (authState.role === 'PETUGAS') {
-        const st = getStaffById(authState.staffId);
-        return { name: st ? st.name : 'Petugas', roleLabel: 'Petugas Kebersihan', avatar: st?.avatar || '' };
-      }
-      return { name: 'Pimpinan / TU', roleLabel: 'Pimpinan / TU', avatar: '' };
-    }
-
-    // =========================================================================
-    // OTENTIKASI LOGIN & NAVIGASI UTAMA
-    // =========================================================================
-    function initLoginFromURL() {
-      const params = new URLSearchParams(window.location.search);
-      const lockedId = params.get('petugas');
-      if (lockedId && getStaffById(lockedId)) {
-        authState.lockedPetugasId = lockedId;
-        selectLoginRole('PETUGAS');
-        document.getElementById('login-staff-select').value = lockedId;
-        updateLoginSelectedAvatar();
-        document.getElementById('role-selector-group').classList.add('hidden');
-        document.getElementById('locked-petugas-banner').classList.remove('hidden');
-        document.getElementById('locked-petugas-name').textContent = getStaffById(lockedId).name;
-        return;
-      }
-      try {
-        const savedAuth = JSON.parse(sessionStorage.getItem(AUTH_SESSION_KEY) || 'null');
-        if (savedAuth && savedAuth.loggedIn) {
-          authState = savedAuth;
-          applyAuthenticatedSession();
-          return;
-        }
-      } catch (e) {}
-      selectLoginRole('WAKA_SARANA');
-    }
-
-    function unlockRoleSelector() {
-      authState.lockedPetugasId = '';
-      document.getElementById('role-selector-group').classList.remove('hidden');
-      document.getElementById('locked-petugas-banner').classList.add('hidden');
-    }
-
-    function selectLoginRole(role) {
-      authState.role = role;
-      document.querySelectorAll('.role-btn').forEach(btn => {
-        const isSel = btn.id === `role-btn-${role}`;
-        btn.className = isSel
-          ? 'role-btn p-2.5 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 text-center transition'
-          : 'role-btn p-2.5 rounded-xl border-2 border-slate-200 bg-white text-slate-700 text-center transition';
-      });
-
-      const pickerWrap = document.getElementById('login-staff-picker-wrap');
-      const sel = document.getElementById('login-staff-select');
-      const hint = document.getElementById('login-hint-text');
-
-      if (role === 'PETUGAS') {
-        pickerWrap.classList.remove('hidden');
-        document.getElementById('login-staff-picker-label').textContent = 'Pilih Nama Petugas:';
-        sel.innerHTML = appState.staff.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
-        if (authState.lockedPetugasId) sel.value = authState.lockedPetugasId;
-        updateLoginSelectedAvatar();
-        hint.innerHTML = 'Masukkan password petugas (contoh: <strong>dadi123</strong>, <strong>jejen123</strong>, dst.)';
-      } else if (role === 'STAFF') {
-        pickerWrap.classList.remove('hidden');
-        document.getElementById('login-staff-picker-label').textContent = 'Pilih Koordinator / Staff Sarpras:';
-        sel.innerHTML = (appState.sarpras || []).map(s => `<option value="${s.id}">${s.name}</option>`).join('');
-        updateLoginSelectedAvatar();
-        hint.innerHTML = 'Default PIN Staff Sarpras: <strong>2345</strong>';
-      } else {
-        pickerWrap.classList.add('hidden');
-        hint.innerHTML = role === 'WAKA_SARANA'
-          ? 'Default PIN Waka Sarana: <strong>1234</strong>'
-          : 'Default PIN Pimpinan / TU: <strong>1234</strong>';
+      } catch (e) {
+        if (notify) showToast('⚠️ Gagal menarik data dari Google Sheets. Cek URL Web App.', 'warning');
       }
     }
 
@@ -5862,9 +5919,18 @@
       appState.sarpras.push({ id: 'sp_' + Date.now(), name, password });
       document.getElementById('new-sarpras-name').value = '';
       saveState();
+      pushStateToGoogleSheets(false);
       renderSarprasManagerList();
       populateCoordinatorFilterSelect();
-      showToast('Staff Sarpras berhasil ditambahkan!');
+      showToast('Staff Sarpras berhasil ditambahkan & disinkronkan ke Cloud!');
+    }
+
+    function deleteSarprasMember(id) {
+      appState.sarpras = (appState.sarpras || []).filter(s => s.id !== id);
+      saveState();
+      pushStateToGoogleSheets(false);
+      renderSarprasManagerList();
+      populateCoordinatorFilterSelect();
     }
 
     function deleteSarprasMember(id) {
