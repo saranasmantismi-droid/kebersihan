@@ -1676,11 +1676,76 @@
   <!-- ===================================================================== -->
   <!-- JAVASCRIPT LOGIC LENGKAP + LOGIKA JSA JABAR + GOOGLE SHEETS SYNC      -->
   <!-- ===================================================================== -->
+  <!-- MODAL ATUR PETUGAS & FREKUENSI MASSAL (BATCH ASSIGN) -->
+  <div id="batch-assign-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
+      <div class="px-5 py-3.5 bg-indigo-900 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-extrabold">☑️ Atur Petugas & Jadwal Sekaligus</h3>
+          <p class="text-[11px] text-indigo-200" id="batch-assign-subtitle">0 area terpilih</p>
+        </div>
+        <button type="button" onclick="closeBatchAssignModal()" class="font-bold text-white/80 hover:text-white">✕</button>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <div id="batch-assign-zone-list" class="p-2.5 rounded-xl bg-indigo-50/70 border border-indigo-100 text-[11px] font-bold text-indigo-950 max-h-24 overflow-y-auto"></div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Petugas Penanggung Jawab:</label>
+          <select id="batch-assign-staff-select" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold text-slate-900"></select>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Frekuensi Pembersihan:</label>
+          <select id="batch-assign-freq-select" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold text-slate-900">
+            <option value="KEEP">-- Pertahankan Jadwal Masing-masing --</option>
+            <option value="Harian">Harian</option>
+            <option value="Mingguan">Mingguan</option>
+            <option value="Bulanan">Bulanan</option>
+            <option value="Insidental">Insidental</option>
+          </select>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeBatchAssignModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold">Batal</button>
+          <button type="button" onclick="confirmBatchAssignZones()" class="px-4 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white font-extrabold">Terapkan ke Semua Area</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PROFIL & UBAH FOTO PENGGUNA -->
+  <div id="user-profile-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden border border-slate-200">
+      <div class="px-5 py-3.5 bg-emerald-700 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-extrabold">👤 Profil Pengguna Aktif</h3>
+          <p class="text-[11px] text-emerald-100" id="profile-modal-role">-</p>
+        </div>
+        <button type="button" onclick="closeProfileModal()" class="font-bold text-white/80 hover:text-white">✕</button>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <div class="flex flex-col items-center gap-2 py-2">
+          <div id="profile-modal-avatar-preview" class="w-20 h-20 rounded-2xl bg-emerald-100 border-2 border-emerald-300 overflow-hidden flex items-center justify-center font-extrabold text-xl text-emerald-800 shadow-xs"></div>
+          <div class="text-center">
+            <div id="profile-modal-name" class="text-sm font-extrabold text-slate-900">-</div>
+            <div id="profile-modal-meta" class="text-[11px] text-slate-500">SMAN 3 Kota Sukabumi</div>
+          </div>
+        </div>
+        <div class="space-y-2 pt-2 border-t border-slate-100">
+          <label class="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-center block cursor-pointer transition">
+            📷 Pilih / Unggah Foto Profil
+            <input type="file" id="profile-photo-file-input" accept="image/*" class="hidden" onchange="handleProfilePhotoUpload(event)" />
+          </label>
+          <button type="button" id="btn-remove-profile-photo" onclick="removeCurrentUserProfilePhoto()" class="w-full py-2 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold border border-rose-200 transition">
+            🗑️ Hapus Foto Profil
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const STORAGE_KEY = 'sim_kebersihan_sman3_v7';
     const CLOUD_CONFIG_KEY = 'sim_sarpras_cloud_cfg_v1';
     const AUTH_SESSION_KEY = 'sim_sarpras_auth_session_v1';
-    const DEFAULT_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwMXWRd1sV9k1f75ZOhE1hw99fYmPeme_D9-yUT7qJQJfdt6lJ-4KDPuYzJpm2zs9uKCg/exec';
+    const DEFAULT_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwU1nHCDomLIln0X-a7OnTYmvHh9YQJEQr27hJmMUnh8nDcdeD-oWzYoh3oiuB1gsAxQQ/exec';
     const CELL_W = 20;
     const CELL_H = 20;
     const SCHOOL_COORDS = {
@@ -1941,7 +2006,7 @@
         const sp = (appState.sarpras || []).find(s => String(s.id) === String(authState.sarprasId)) || appState.sarpras?.[0];
         return {
           name: sp?.name || 'Staff Sarpras',
-          avatar: '',
+          avatar: sp?.avatar || '',
           roleLabel: 'Staff Sarpras'
         };
       }
@@ -2344,15 +2409,23 @@
       if (!Array.isArray(appState.supplyRequests)) appState.supplyRequests = [];
     }
 
-    function saveState() {
-      lastLocalMutationAt = Date.now();
-      hasPendingLocalChanges = true;
+    function saveState(options = {}) {
+      const markDirty = options.markDirty !== false;
+      const allowSync = options.sync !== false;
+
+      if (markDirty) {
+        lastLocalMutationAt = Date.now();
+        hasPendingLocalChanges = true;
+      }
+
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
       } catch (e) {}
+
       updateNavBadges();
       renderWakaNotifications();
-      if (cloudConfig.autoSync && cloudConfig.webAppUrl) {
+
+      if (allowSync && markDirty && cloudConfig.autoSync && cloudConfig.webAppUrl) {
         clearTimeout(cloudSyncDebounceTimer);
         cloudSyncDebounceTimer = setTimeout(() => pushStateToGoogleSheets(false), 1200);
       }
@@ -2367,6 +2440,28 @@
       if (urlParam) cloudConfig.webAppUrl = urlParam;
     }
 
+    function applyUploadedDriveUrls(updatedUrls) {
+      if (!updatedUrls || typeof updatedUrls !== 'object') return;
+
+      if (updatedUrls.cleaningLogs && Array.isArray(appState.cleaningLogs)) {
+        appState.cleaningLogs.forEach(log => {
+          const u = updatedUrls.cleaningLogs[log.id];
+          if (u && typeof u === 'object') {
+            if (u.beforePhoto) log.beforePhoto = u.beforePhoto;
+            if (u.afterPhoto) log.afterPhoto = u.afterPhoto;
+          }
+        });
+      }
+
+      if (updatedUrls.issues && Array.isArray(appState.issues)) {
+        appState.issues.forEach(iss => {
+          if (updatedUrls.issues[iss.id]) {
+            iss.photo = updatedUrls.issues[iss.id];
+          }
+        });
+      }
+    }
+
     async function pushStateToGoogleSheets(notify = false) {
       if (!cloudConfig.webAppUrl || isCloudSyncInFlight) return;
       isCloudSyncInFlight = true;
@@ -2377,10 +2472,16 @@
         });
         const json = await res.json();
         if (json && json.ok) {
+          applyUploadedDriveUrls(json.updatedUrls);
           hasPendingLocalChanges = false;
           cloudConfig.lastSyncedAt = new Date().toISOString();
           localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify(cloudConfig));
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+          } catch (e) {}
           if (notify) showToast('☁️ Data berhasil disimpan ke Google Sheets & Drive!');
+        } else if (notify) {
+          showToast('⚠️ Respon server tidak OK saat sinkronisasi.', 'warning');
         }
       } catch (e) {
         if (notify) showToast('⚠️ Gagal sinkronisasi ke Google Sheets.', 'warning');
@@ -2390,7 +2491,7 @@
     }
 
     async function pullFromGoogleSheets(notify = false) {
-      if (!cloudConfig.webAppUrl || hasPendingLocalChanges) return;
+      if (!cloudConfig.webAppUrl || hasPendingLocalChanges || isCloudSyncInFlight) return;
       try {
         const res = await fetch(`${cloudConfig.webAppUrl}?action=pullAll&_=${Date.now()}`);
         const json = await res.json();
@@ -2418,12 +2519,22 @@
           if (Array.isArray(d.fixedAssets) && d.fixedAssets.length > 0) appState.fixedAssets = d.fixedAssets;
           if (Array.isArray(d.assetLogs)) appState.assetLogs = d.assetLogs;
           if (Array.isArray(d.supplyRequests)) appState.supplyRequests = d.supplyRequests;
+          if (d.wakaProfile) appState.wakaProfile = d.wakaProfile;
+          if (Array.isArray(d.customUsers)) appState.customUsers = d.customUsers;
+          if (Array.isArray(d.savedMapSnapshot) && d.savedMapSnapshot.length > 0) appState.savedMapSnapshot = d.savedMapSnapshot;
           if (d.workSchedule) appState.workSchedule = d.workSchedule;
+          if (d.badal) appState.badal = d.badal;
           if (d.badalAssignments) appState.badalAssignments = d.badalAssignments;
+          if (Array.isArray(d.badalLogs)) appState.badalLogs = d.badalLogs;
+          if (d.schoolLocation) appState.schoolLocation = d.schoolLocation;
           if (Array.isArray(d.announcements)) appState.announcements = d.announcements;
           if (typeof d.showKpiOnPetugasMobile === 'boolean') appState.showKpiOnPetugasMobile = d.showKpiOnPetugasMobile;
           if (d.pins) appState.pins = { ...appState.pins, ...d.pins };
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+          } catch (e) {}
+          cloudConfig.lastSyncedAt = new Date().toISOString();
+          localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify(cloudConfig));
           populateCoordinatorFilterSelect();
           if (!document.getElementById('login-screen')?.classList.contains('hidden')) {
             selectLoginRole(authState.role || 'WAKA_SARANA');
@@ -2823,8 +2934,52 @@
     function clearBatchSelection() {
       uiState.batchSelectMode = false;
       uiState.selectedBatchIds.clear();
+      const countEl = document.getElementById('batch-selected-count');
+      if (countEl) countEl.textContent = '0';
       document.getElementById('batch-action-bar')?.classList.add('hidden');
       renderMap();
+    }
+
+    function openBatchAssignModal() {
+      if (uiState.selectedBatchIds.size === 0) {
+        showToast('Pilih minimal 1 area pada denah terlebih dahulu.', 'warning');
+        return;
+      }
+      const selectedZones = (appState.zones || []).filter(z => uiState.selectedBatchIds.has(z.id));
+      document.getElementById('batch-assign-subtitle').textContent = `${selectedZones.length} area terpilih pada denah`;
+      document.getElementById('batch-assign-zone-list').textContent = selectedZones.map(z => z.name).join(', ');
+
+      const staffSel = document.getElementById('batch-assign-staff-select');
+      staffSel.innerHTML = `<option value="KEEP">-- Pertahankan Petugas Masing-masing --</option>` +
+        (appState.staff || []).map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+      document.getElementById('batch-assign-freq-select').value = 'KEEP';
+      document.getElementById('batch-assign-modal').classList.remove('hidden');
+    }
+
+    function closeBatchAssignModal() {
+      document.getElementById('batch-assign-modal')?.classList.add('hidden');
+    }
+
+    function confirmBatchAssignZones() {
+      const targetStaffId = document.getElementById('batch-assign-staff-select').value;
+      const targetFreq = document.getElementById('batch-assign-freq-select').value;
+      if (targetStaffId === 'KEEP' && targetFreq === 'KEEP') {
+        showToast('Pilih petugas baru atau frekuensi jadwal yang akan diterapkan.', 'warning');
+        return;
+      }
+      let updatedCount = 0;
+      (appState.zones || []).forEach(z => {
+        if (uiState.selectedBatchIds.has(z.id)) {
+          if (targetStaffId !== 'KEEP') z.staffId = targetStaffId;
+          if (targetFreq !== 'KEEP') z.frequency = targetFreq;
+          updatedCount++;
+        }
+      });
+      saveState();
+      pushStateToGoogleSheets(false);
+      closeBatchAssignModal();
+      clearBatchSelection();
+      showToast(`✅ ${updatedCount} area berhasil diperbarui sekaligus!`);
     }
 
     function renderMap() {
@@ -3926,7 +4081,10 @@
       resolvingIssueId = iss.id;
       document.getElementById('resolve-issue-subtitle').textContent = `${iss.zoneName} • ${iss.staffName}`;
       document.getElementById('resolve-issue-summary').innerHTML = `<strong>${iss.category}:</strong> ${iss.desc}`;
-      document.getElementById('resolve-date-input').value = getTodayISO();
+      const statusSel = document.getElementById('resolve-status-select');
+      if (statusSel) statusSel.value = iss.status === 'Selesai Ditangani' ? 'Selesai Ditangani' : 'Sedang Diproses';
+      document.getElementById('resolve-date-input').value = iss.resolvedDate || getTodayISO();
+      toggleResolveDateInput();
       document.getElementById('resolve-asset-select').innerHTML = `<option value="">-- Tidak pakai barang gudang --</option>` +
         (appState.assets || []).map(a => `<option value="${a.id}">[${a.code}] ${a.name} (Stok: ${a.stock})</option>`).join('');
       document.getElementById('resolve-issue-modal').classList.remove('hidden');
@@ -3936,7 +4094,13 @@
       document.getElementById('resolve-issue-modal').classList.add('hidden');
     }
 
-    function toggleResolveDateInput() {}
+    function toggleResolveDateInput() {
+      const stVal = document.getElementById('resolve-status-select')?.value;
+      const wrap = document.getElementById('resolve-date-wrap');
+      if (wrap) {
+        wrap.classList.toggle('hidden', stVal !== 'Selesai Ditangani');
+      }
+    }
 
     function confirmResolveIssueWithAsset() {
       const iss = (appState.issues || []).find(i => String(i.id) === String(resolvingIssueId));
@@ -4576,16 +4740,6 @@
       showToast('⏰ Pengaturan jam kerja berhasil disimpan!');
     }
 
-    function openStaffManagerModal() {
-      const coordSel = document.getElementById('new-staff-coord');
-      if (coordSel) {
-        coordSel.innerHTML = (appState.sarpras || []).map(sp => `<option value="${sp.id}">${sp.name}</option>`).join('');
-      }
-      renderSarprasManagerList();
-      renderStaffManagerList();
-      document.getElementById('staff-manager-modal').classList.remove('hidden');
-    }
-
     function openPinSettingsModal() {
       document.getElementById('pin-waka-input').value = appState.pins?.WAKA_SARANA || '1234';
       document.getElementById('pin-staff-input').value = appState.pins?.STAFF || '2345';
@@ -4937,7 +5091,84 @@
     }
 
     function openProfileModal() {
-      showToast(`Profil aktif: ${getActiveUserProfileInfo().name}`);
+      const info = getActiveUserProfileInfo();
+      const modal = document.getElementById('user-profile-modal');
+      if (!modal) return;
+      document.getElementById('profile-modal-role').textContent = info.roleLabel;
+      document.getElementById('profile-modal-name').textContent = info.name;
+      const st = authState.role === 'PETUGAS' ? getStaffById(authState.staffId) : null;
+      document.getElementById('profile-modal-meta').textContent = st?.roleNote || 'SMAN 3 Kota Sukabumi';
+      const bg = st?.color || '#059669';
+      document.getElementById('profile-modal-avatar-preview').innerHTML = renderAvatarHTML(info.avatar, info.name, bg);
+      const removeBtn = document.getElementById('btn-remove-profile-photo');
+      if (removeBtn) removeBtn.classList.toggle('hidden', !info.avatar);
+      const fileInput = document.getElementById('profile-photo-file-input');
+      if (fileInput) fileInput.value = '';
+      modal.classList.remove('hidden');
+    }
+
+    function closeProfileModal() {
+      document.getElementById('user-profile-modal')?.classList.add('hidden');
+    }
+
+    function applyUserProfilePhotoData(dataUrl) {
+      if (authState.role === 'WAKA_SARANA') {
+        appState.wakaProfile = {
+          name: appState.wakaProfile?.name || OFFICIAL_LEADERSHIP_2026.wakaName,
+          avatar: dataUrl
+        };
+      } else if (authState.role === 'STAFF') {
+        const sp = (appState.sarpras || []).find(s => String(s.id) === String(authState.sarprasId)) || appState.sarpras?.[0];
+        if (sp) sp.avatar = dataUrl;
+      } else if (authState.role === 'PETUGAS') {
+        const st = getStaffById(authState.staffId);
+        if (st) st.avatar = dataUrl;
+      } else {
+        showToast('Mode Pimpinan / TU menggunakan avatar default.', 'warning');
+        return;
+      }
+      saveState();
+      pushStateToGoogleSheets(false);
+      const info = getActiveUserProfileInfo();
+      const st = authState.role === 'PETUGAS' ? getStaffById(authState.staffId) : null;
+      const bg = st?.color || '#059669';
+      const headerAv = document.getElementById('header-user-avatar');
+      if (headerAv) headerAv.innerHTML = renderAvatarHTML(info.avatar, info.name, '#059669');
+      const mobAv = document.getElementById('mobile-staff-avatar');
+      if (mobAv && st) mobAv.innerHTML = renderAvatarHTML(st.avatar, st.name, st.color);
+      const akunAv = document.getElementById('mob-akun-avatar');
+      if (akunAv && st) akunAv.innerHTML = renderAvatarHTML(st.avatar, st.name, st.color);
+      document.getElementById('profile-modal-avatar-preview').innerHTML = renderAvatarHTML(info.avatar, info.name, bg);
+      const removeBtn = document.getElementById('btn-remove-profile-photo');
+      if (removeBtn) removeBtn.classList.toggle('hidden', !info.avatar);
+    }
+
+    function handleProfilePhotoUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxDim = 256;
+          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const compressed = canvas.toDataURL('image/jpeg', 0.82);
+          applyUserProfilePhotoData(compressed);
+          showToast('📷 Foto profil berhasil diperbarui!');
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeCurrentUserProfilePhoto() {
+      applyUserProfilePhotoData('');
+      showToast('🗑️ Foto profil dihapus.');
     }
 
     // =========================================================================
@@ -5947,12 +6178,6 @@
       pushStateToGoogleSheets(false);
       renderSarprasManagerList();
       populateCoordinatorFilterSelect();
-    }
-
-    function deleteSarprasMember(id) {
-      appState.sarpras = (appState.sarpras || []).filter(s => s.id !== id);
-      saveState();
-      renderSarprasManagerList();
     }
 
     function renderStaffManagerList() {
